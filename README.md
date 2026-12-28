@@ -124,6 +124,13 @@ vercel.json      cấu hình bản web trên Vercel (phục vụ thư mục app/
 | [pdfmake](http://pdfmake.org) 0.2.12 (xuất PDF) | MIT |
 | Phông Alegreya Sans, Alegreya, Phudu, Be Vietnam Pro (Google Fonts) | SIL Open Font License 1.1 |
 
+## Nhóm thực hiện
+
+- [muoibuon](https://github.com/muoibuon)
+- [chloepham07](https://github.com/chloepham07)
+- [duongviethoang007-arch](https://github.com/duongviethoang007-arch)
+- [thuymui086](https://github.com/thuymui086)
+
 ## Công cụ AI đã dùng
 
 Mã ứng dụng, phần đóng gói app máy tính và ảnh hướng dẫn được làm với sự hỗ trợ của **Claude** (Anthropic).
