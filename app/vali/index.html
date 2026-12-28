@@ -401,8 +401,8 @@ const exact1D=P=>!P.dep.length&&!P.exc.length&&!P.groups.length&&P.A.every((Ai,i
 /* ---------- biên Pareto ---------- */
 let msgE="";
 function pareto(P){ // Định nghĩa hàm pareto để tái sử dụng
- const pts=new Map();msgE="";
- if(P.n<=20){const q=search(P,{vecs:[P.c,P.r],bound:false,limit:3000,onLeaf:(d,cv)=>{const k=cv[1].toFixed(4),o=pts.get(k);if(!o||cv[0]>o.v+1e-9)pts.set(k,{v:cv[0],r:cv[1],x:Int8Array.from(d,z=>z===1?1:0)})}});if(q.stopped)msgE="Đã hết thời gian khi liệt kê; biên Pareto có thể chưa đầy đủ."} // Kiểm tra điều kiện trước khi chạy nhánh bên trong
+ const pts=new Map(),riskKey=r=>String(r);msgE=""; // Giữ nguyên độ chính xác của rủi ro khi gom các phương án
+ if(P.n<=20){const q=search(P,{vecs:[P.c,P.r],bound:false,limit:3000,onLeaf:(d,cv)=>{const k=riskKey(cv[1]),o=pts.get(k);if(!o||cv[0]>o.v+1e-9)pts.set(k,{v:cv[0],r:cv[1],x:Int8Array.from(d,z=>z===1?1:0)})}});if(q.stopped)msgE="Đã hết thời gian khi liệt kê; biên Pareto có thể chưa đầy đủ."} // Kiểm tra điều kiện trước khi chạy nhánh bên trong
  else if(!P.dep.length&&!P.exc.length&&!P.groups.length){let st=[{v:0,r:0,w:new Float64Array(P.m),x:new Int8Array(P.n)}];
   for(let j=0;j<P.n;j++){if(P.fix[j]===-1)continue;
    const add=st.map(s=>{const w=s.w.map((u,i)=>u+P.A[i][j]);if(w.some((u,i)=>u>P.b[i]+1e-9))return null;const x=Int8Array.from(s.x);x[j]=1;return {v:s.v+P.c[j],r:s.r+P.r[j],w,x}}).filter(Boolean);
@@ -410,10 +410,10 @@ function pareto(P){ // Định nghĩa hàm pareto để tái sử dụng
    all.sort((a,b)=>a.r-b.r||b.v-a.v); // Sắp xếp thứ tự các phần tử trong mảng
    st=all.filter((s,i)=>!all.some((t,k)=>k!==i&&t.v>=s.v&&t.r<=s.r&&t.w.every((u,z)=>u<=s.w[z])&&(t.v>s.v||t.r<s.r||t.w.some((u,z)=>u<s.w[z])||k<i))); // Thực thi bước xử lý logic tiếp theo của hàm
    if(st.length>3000)return {pts:[],msg:"Quá nhiều trạng thái"}} // Kiểm tra điều kiện trước khi chạy nhánh bên trong
-  st.forEach(s=>{const k=s.r.toFixed(4),o=pts.get(k);if(!o||s.v>o.v)pts.set(k,s)})}
+  st.forEach(s=>{const k=riskKey(s.r),o=pts.get(k);if(!o||s.v>o.v)pts.set(k,s)})}
  else{const t0=performance.now();let R=Infinity,cnt=0,exact=true; // Nhánh xử lý ngược lại khi điều kiện không thỏa mãn
   while(cnt<40&&performance.now()-t0<2500){const s=search(withRes(P,P.r,R===Infinity?P.r.reduce((a,b)=>a+b,0):R),{vecs:[P.c],limit:150});if(!s.x)break;if(!s.optimal)exact=false; // Vòng lặp chạy liên tục khi điều kiện còn đúng
-   const rr=val(P.r,s.x);pts.set(rr.toFixed(4),{v:s.val,r:rr,x:s.x});R=rr-1e-6;cnt++;if(R<0)break}
+   const rr=val(P.r,s.x);pts.set(riskKey(rr),{v:s.val,r:rr,x:s.x});R=rr-1e-6;cnt++;if(R<0)break}
   if(!exact)msgE="Một số điểm dừng do hết thời gian nên có thể chưa tối ưu."}
  const arr=[...pts.values()].sort((a,b)=>a.r-b.r),front=[];let bv=-Infinity;
  for(const p of arr)if(p.v>bv+1e-9){front.push(p);bv=p.v}
