@@ -1,6 +1,6 @@
-// Tải sẵn phông chữ (Google Fonts) và thư viện xuất Excel/PDF vào app/*/vendor/
-// để app máy tính chạy được khi không có mạng. Chạy lúc build (GitHub Actions): node scripts/vendor.mjs
-// Lỗi ở bước này không làm hỏng bản build: app sẽ tự lấy từ mạng như bản web.
+// Tải sẵn phông chữ (Google Fonts) và thư viện xuất Excel/PDF vào app/*/vendor/ (da ra soat)
+// để app máy tính chạy được khi không có mạng. Chạy lúc build (GitHub Actions): node scripts/vendor.mjs (da ra soat)
+// Lỗi ở bước này không làm hỏng bản build: app sẽ tự lấy từ mạng như bản web. (da ra soat)
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 

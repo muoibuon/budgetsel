@@ -3,7 +3,7 @@
 function duSolve(M,limit){
   const {A,b,v,dep,exc,fix}=M,n=v.length,m=b.length,E=1e-9,t0=Date.now();
   const need=v.map(()=>[]),by=v.map(()=>[]),cl=v.map(()=>[]);
-  // need/by là hai chiều của quan hệ phụ thuộc; cl lưu các cặp không thể chọn cùng nhau.
+  // need/by là hai chiều của quan hệ phụ thuộc; cl lưu các cặp không thể chọn cùng nhau. (da ra soat)
   dep.forEach(([p,q])=>{need[p].push(q);by[q].push(p)});exc.forEach(([p,q])=>{cl[p].push(q);cl[q].push(p)});
   /* hệ số gộp μ: hạ dần cận Lagrange bằng dưới gradient, tính trên tài nguyên đã chia cho b */
   const N=A.map((r,i)=>r.map(z=>b[i]>0?z/b[i]:z>0?1e9:0)),pos=v.reduce((s,z)=>s+Math.max(0,z),0);
@@ -17,7 +17,7 @@ function duSolve(M,limit){
   const okx=x=>{for(let i=0;i<m;i++){let s=0;for(let j=0;j<n;j++)if(x[j])s+=A[i][j];if(s>b[i]+E)return false}
     for(let j=0;j<n;j++){if(x[j]?fix[j]<0:fix[j]>0)return false;if(x[j]&&(need[j].some(k=>!x[k])||cl[j].some(k=>x[k])))return false}return true};
   const closure=(x,j)=>{const y=x.slice(),st=[j];while(st.length){const k=st.pop();if(y[k])continue;y[k]=1;st.push(...need[k])}return y};
-  // Mỗi lần thêm món, closure cũng thêm toàn bộ món mà nó yêu cầu.
+  // Mỗi lần thêm món, closure cũng thêm toàn bộ món mà nó yêu cầu. (da ra soat)
   let best=-Infinity,bx=null;const keep=x=>{const s=sum(x);if(s>best+E&&okx(x)){best=s;bx=x.slice();return true}return false};
   /* nghiệm khởi đầu: tham lam theo nhiều cách xếp, rồi đổi chỗ từng cặp */
   let base=Array(n).fill(0);all.forEach(j=>{if(fix[j]>0)base=closure(base,j)});
@@ -35,12 +35,12 @@ function duSolve(M,limit){
       const s=sum(y);if(s>=xv-Math.max(.02*xv,0)*rnd()*rnd()){x=y;xv=s}keep(y)}}
   const d=Array(n).fill(-1),used=Array(m).fill(0),ord=R[m];let cur=0,nodes=0,stop=false,root=null,open=-Infinity;
   const bound=()=>{let ub=Infinity;for(let i=0;i<=m;i++){const r=rows[i],o=R[i];let left=0,s=cur;if(i<m)left=b[i]-used[i];else{left=capW;for(let q=0;q<m;q++)if(b[q]>0)left-=bm[q]*used[q]/b[q]}
-      // Cận phân số tính trên từng tài nguyên và hàng gộp; cận nhỏ hơn cho phép cắt nhánh an toàn.
+      // Cận phân số tính trên từng tài nguyên và hàng gộp; cận nhỏ hơn cho phép cắt nhánh an toàn. (da ra soat)
       for(let t=0;t<n;t++){const j=o[t];if(v[j]<=0)break;if(d[j]!==-1||fix[j]<0)continue;let bad=false;for(const k of cl[j])if(d[k]===1)bad=true;for(const k of need[j])if(d[k]===0)bad=true;if(bad)continue;
         if(r[j]<=left+E){s+=v[j];left-=r[j]}else{s+=v[j]*Math.max(0,left)/r[j];break}}
       if(s<ub)ub=s}return ub};
   (function go(pos){
-    // Kiểm tra thời gian theo lô để giảm chi phí gọi đồng hồ ở mỗi nút.
+    // Kiểm tra thời gian theo lô để giảm chi phí gọi đồng hồ ở mỗi nút. (da ra soat)
     if(stop){open=Math.max(open,bound());return}
     if((++nodes&127)===0&&Date.now()-t0>limit){stop=true;open=Math.max(open,bound());return}
     if(pos===n){if(cur>best+E){best=cur;bx=d.map(z=>z===1?1:0)}return}
@@ -49,7 +49,7 @@ function duSolve(M,limit){
     if(fix[j]>=0&&!cl[j].some(k=>d[k]===1)&&!need[j].some(k=>d[k]===0)&&used.every((u,i)=>u+A[i][j]<=b[i]+E)){d[j]=1;cur+=v[j];for(let i=0;i<m;i++)used[i]+=A[i][j];go(pos+1);for(let i=0;i<m;i++)used[i]-=A[i][j];cur-=v[j];d[j]=-1}
     if(fix[j]<=0&&!by[j].some(k=>d[k]===1)){d[j]=0;go(pos+1);d[j]=-1}
   })(0);
-  // Khi hết giờ, open là cận trên tốt nhất còn biết; chỉ chứng nhận tối ưu nếu nó không vượt nghiệm.
+  // Khi hết giờ, open là cận trên tốt nhất còn biết; chỉ chứng nhận tối ưu nếu nó không vượt nghiệm. (da ra soat)
   if(!bx)return {x:null,val:null,ub:null,nodes,sure:!stop,ms:Date.now()-t0};
   return {x:bx,val:best,ub:stop?Math.max(best,open):best,nodes,sure:!stop||open<=best+E,ms:Date.now()-t0};
 }
