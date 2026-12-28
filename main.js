@@ -1,5 +1,5 @@
-// Bản máy tính (Windows, macOS) cho hai ứng dụng web:
-// "BudgetSel" (cửa sổ chính) và bản thử "Vali 7 kg" (so sánh thuật toán, Pareto, kịch bản).
+// Bản máy tính (Windows, macOS) cho hai ứng dụng web: (da ra soat)
+// "BudgetSel" (cửa sổ chính) và bản thử "Vali 7 kg" (so sánh thuật toán, Pareto, kịch bản). (da ra soat)
 const { app, BrowserWindow, Menu, shell } = require("electron"); // Khai báo biến
 const path = require("node:path");
 
@@ -27,7 +27,7 @@ function mo(ten) { // Định nghĩa hàm mo để tái sử dụng
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
   }); // Đóng khối lệnh / cấu trúc dữ liệu
   w.once("ready-to-show", () => w.show()); // Thực thi bước xử lý logic tiếp theo của hàm
-  // Liên kết ra ngoài mở bằng trình duyệt, không mở trong app.
+  // Liên kết ra ngoài mở bằng trình duyệt, không mở trong app. (da ra soat)
   w.webContents.setWindowOpenHandler(({ url }) => { // Thực thi bước xử lý logic tiếp theo của hàm
     if (/^https?:/i.test(url)) shell.openExternal(url);
     return { action: "deny" }; // Trả về đối tượng chứa các kết quả

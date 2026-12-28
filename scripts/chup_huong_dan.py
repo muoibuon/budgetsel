@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 GOC = pathlib.Path(__file__).resolve().parent.parent
 RA = GOC / "docs" / "huong-dan"; RA.mkdir(parents=True, exist_ok=True)
 
-# Vẽ lớp phủ: tối phần ngoài, khoanh cam các vùng, số bước và lời nhắn đặt cạnh vùng đầu tiên.
+# Vẽ lớp phủ: tối phần ngoài, khoanh cam các vùng, số bước và lời nhắn đặt cạnh vùng đầu tiên. (da ra soat)
 VE = r"""([vung, so, loi]) => {
   document.getElementById('hd-phu')?.remove();
   const W = document.documentElement.scrollWidth, H = document.documentElement.scrollHeight, p = 10;
@@ -30,7 +30,7 @@ VE = r"""([vung, so, loi]) => {
   return [q2.left, q2.top + scrollY, q2.width, q2.height];
 }"""
 
-# Hộp (x, y, rộng, cao) theo tọa độ trang của các phần tử, có thể gộp nhiều phần tử.
+# Hộp (x, y, rộng, cao) theo tọa độ trang của các phần tử, có thể gộp nhiều phần tử. (da ra soat)
 HOP = r"""(cs) => cs.map(c => {
   const els = c.flatMap(s => s.startsWith('h3:') ? [[...document.querySelectorAll('h3')].find(h => h.textContent.includes(s.slice(3))).parentElement]
     : s.startsWith('cot:') ? (() => { const [i, n] = s.slice(4).split(',').map(Number); const t = document.getElementById('duT');
@@ -69,7 +69,7 @@ def chup():
     with sync_playwright() as p:
         b = p.chromium.launch(channel="chrome")
         mo = lambda trang, cao: (lambda g: (g.goto(f"http://127.0.0.1:{s.server_address[1]}/{trang}/index.html"), g.wait_for_timeout(2500),
-            # khung ghim khi cuộn (sticky) sẽ dính vào ảnh: bỏ ghim lúc chụp
+            # khung ghim khi cuộn (sticky) sẽ dính vào ảnh: bỏ ghim lúc chụp (da ra soat)
             g.evaluate("[...document.querySelectorAll('*')].forEach(e=>{if(getComputedStyle(e).position==='sticky')e.style.position='static'})"), g)[-1])(  # Gán giá trị cho biến
             b.new_page(viewport={"width": 1280, "height": cao}, device_scale_factor=1.5, color_scheme="light"))
         for trang, ds in BUOC.items():  # Vòng lặp duyệt lần lượt qua từng mục
@@ -78,7 +78,7 @@ def chup():
                 vung = do.evaluate(HOP, cs); nhan = do.evaluate(VE, [vung, ten.split("-")[0], loi]); hop = vung + [nhan]
                 y0 = max(0, min(v[1] for v in hop) - 40); y1 = max(v[1] + v[3] for v in hop) + 40  # Gán dữ liệu cho biến y0
                 y1 = min(y1, y0 + 1000, do.evaluate("document.documentElement.scrollHeight"))  # Gán dữ liệu cho biến y1
-                # mỗi ảnh chụp ở một trang mới, vẽ lớp phủ đúng một lần (vẽ lại trên cùng trang để lại bóng mờ)
+                # mỗi ảnh chụp ở một trang mới, vẽ lớp phủ đúng một lần (vẽ lại trên cùng trang để lại bóng mờ) (da ra soat)
                 g = mo(trang, round(y1 - y0))  # Gán dữ liệu cho biến g
                 g.evaluate(VE, [g.evaluate(HOP, cs), ten.split("-")[0], loi])  # Thực hiện bước tiếp theo trong quy trình chụp ảnh
                 g.evaluate(f"window.scrollTo(0,{y0})"); g.wait_for_timeout(400)  # Thực hiện bước tiếp theo trong quy trình chụp ảnh
