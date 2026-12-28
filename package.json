@@ -1,0 +1,60 @@
+{
+  "name": "chon-gi-bo-gi",
+  "productName": "Chon gi bo gi",
+  "version": "1.0.0",
+  "description": "Chọn gì, bỏ gì: chọn những món hay dự án đáng giá nhất dưới các giới hạn, có chứng nhận tối ưu. Bản máy tính cho Windows và macOS.",
+  "main": "main.js",
+  "author": "muoibuon",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "vendor": "node scripts/vendor.mjs",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.0.20"
+  },
+  "build": {
+    "appId": "io.github.muoibuon.chongibogi",
+    "productName": "Chon gi bo gi",
+    "artifactName": "Chon-gi-bo-gi-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "app/**/*"
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.education",
+      "identity": null
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Chọn gì, bỏ gì"
+    }
+  }
+}
