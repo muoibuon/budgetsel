@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BudgetSel</title>
+<meta charset="utf-8"> <!-- Khai báo thông tin trang hoặc tài nguyên ngoài -->
+<meta name="viewport" content="width=device-width,initial-scale=1"> <!-- Khai báo thông tin trang hoặc tài nguyên ngoài -->
+<title>BudgetSel</title> <!-- Thẻ cấu trúc giao diện HTML -->
 <meta name="claude:search" content="Công cụ giúp chọn trong giới hạn: món mua theo ngân sách, hành lý theo cân nặng, việc trong tuần theo giờ, lô hàng theo vốn và chỗ kho, dự án câu lạc bộ, hoặc danh sách tự tạo. Người dùng nhập điểm và tới tám loại giới hạn, dán từ Excel hoặc nạp tệp, rồi nhận tổ hợp tối ưu, lý do từng dòng, so sánh khi giới hạn thay đổi và báo cáo Excel, PDF. Phần phụ là truyện cuộn trang có minh họa Chuyến tàu lên Sao Hỏa giải thích tham lam và nhánh cận. Còn gọi là knapsack solver, project selection, branch and bound explainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="vendor/fonts.css">
@@ -11,77 +11,77 @@
 <style>
 /* Một bảng màu kể chuyện cho cả trang: vịnh chiều, đêm chàm, cát Sao Hỏa, hoàng hôn xanh */
 :root{color-scheme:light;--iv:#fdf6e4;--ink:#1b2140;--red:#d8412f;--te:#1f7a7d;--ye:#ffcf4a;--night:#14173a}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0} /* Quy định kích thước khung hiển thị */
 html{scroll-padding-top:0}body{margin:0;background:#103e47;color:var(--ink);font:400 19px/1.5 "Alegreya Sans","Segoe UI",sans-serif;overflow-x:clip}
-h1,h2,h3,.num{font-family:Phudu,"Arial Black",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1,h2,h3,.num{font-family:Phudu,"Arial Black",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance} /* Quy định kiểu chữ, cỡ chữ hoặc độ đậm */
 p{margin:0}svg{display:block}
 section{position:relative}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .stage>svg.bg,.stage .lay{position:absolute;inset:0;width:100%;height:100%}
-.steps{position:relative;margin-top:-100vh;margin-top:-100svh;pointer-events:none;padding-inline:max(5vw,16px)}
-.step{min-height:130vh;min-height:130svh;display:flex;align-items:center}
+.steps{position:relative;margin-top:-100vh;margin-top:-100svh;pointer-events:none;padding-inline:max(5vw,16px)} /* Căn chỉnh khoảng cách trong và ngoài phần tử */
+.step{min-height:130vh;min-height:130svh;display:flex;align-items:center} /* Thiết lập cách bố cục các phần tử */
 /* thẻ hàng: góc vát và lỗ xỏ dây */
-.tag{pointer-events:auto;width:min(410px,100%);background:radial-gradient(circle at 26px 26px,transparent 7px,var(--iv) 7.6px);padding:44px 28px 26px;clip-path:polygon(0 0,calc(100% - 34px) 0,100% 34px,100% 100%,0 100%)}
+.tag{pointer-events:auto;width:min(410px,100%);background:radial-gradient(circle at 26px 26px,transparent 7px,var(--iv) 7.6px);padding:44px 28px 26px;clip-path:polygon(0 0,calc(100% - 34px) 0,100% 34px,100% 100%,0 100%)} /* Quy định màu chữ hoặc màu nền */
 .tag h2{font-size:clamp(26px,2.6vw,34px);margin-bottom:10px}
 .tag p+p,.tag .fx+p{margin-top:10px}
 .fx{display:block;font:italic 500 21px/1.45 Alegreya,Georgia,serif;margin-top:12px;padding-top:10px;border-top:2px solid currentColor}
-.dark .tag{--iv:#262b5c;color:#fdf1d6}
+.dark .tag{--iv:#262b5c;color:#fdf1d6} /* Quy định màu chữ hoặc màu nền */
 a{color:inherit}
 :focus-visible{outline:3px solid var(--ye);outline-offset:3px}
-@media(max-width:860px){.step{align-items:flex-end;padding-bottom:78px}.tag{width:100%;padding:34px 20px 18px;background:radial-gradient(circle at 20px 18px,transparent 5px,var(--iv) 5.6px)}body{font-size:18px}.fx{font-size:19px}}
+@media(max-width:860px){.step{align-items:flex-end;padding-bottom:78px}.tag{width:100%;padding:34px 20px 18px;background:radial-gradient(circle at 20px 18px,transparent 5px,var(--iv) 5.6px)}body{font-size:18px}.fx{font-size:19px}} /* Quy định màu chữ hoặc màu nền */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg> <!-- Khung vẽ đồ họa vector SVG -->
 
 <style>
 #duan{background:#fff;color:var(--ink)}
-#duan .top{background:#17474e;color:#fdf6e4;padding:clamp(24px,2.6vw,38px) max(5vw,16px) 0;overflow:hidden}
-#duan .top .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:30px;align-items:end}
+#duan .top{background:#17474e;color:#fdf6e4;padding:clamp(24px,2.6vw,38px) max(5vw,16px) 0;overflow:hidden} /* Quy định màu chữ hoặc màu nền */
+#duan .top .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:30px;align-items:end} /* Thiết lập cách bố cục các phần tử */
 #duan h1{font-size:clamp(42px,6vw,80px);font-weight:900;line-height:.96}#duan .top p{margin:14px 0 28px;max-width:33em}
-#duan h3{font-size:clamp(23px,2.3vw,30px);margin-bottom:10px}
-#duArt{width:100%;max-height:200px;overflow:visible}
-#duan .bd{padding:28px max(5vw,16px) clamp(36px,5vw,70px)}
-#duan .btn{background:var(--ink);color:#fff}#duan .btn:hover{background:#333c70}#duan .btn.l{background:#e4ecec;color:var(--ink)}#duan .btn.l:hover{background:#cfdede}.btn:disabled{opacity:.5;cursor:default}
+#duan h3{font-size:clamp(23px,2.3vw,30px);margin-bottom:10px} /* Quy định kiểu chữ, cỡ chữ hoặc độ đậm */
+#duArt{width:100%;max-height:200px;overflow:visible} /* Quy định kích thước khung hiển thị */
+#duan .bd{padding:28px max(5vw,16px) clamp(36px,5vw,70px)} /* Căn chỉnh khoảng cách trong và ngoài phần tử */
+#duan .btn{background:var(--ink);color:#fff}#duan .btn:hover{background:#333c70}#duan .btn.l{background:#e4ecec;color:var(--ink)}#duan .btn.l:hover{background:#cfdede}.btn:disabled{opacity:.5;cursor:default} /* Quy định màu chữ hoặc màu nền */
 .tools{display:flex;flex-wrap:wrap;gap:8px}
 #duMsg{margin-top:12px;font-weight:700;white-space:pre-line}#duMsg.bad{color:#a52a1c}
-#duBox{margin-top:12px}#duBox textarea{width:100%;height:130px;font:16px/1.4 ui-monospace,Menlo,monospace;border:2px solid var(--ink);padding:10px;margin-bottom:8px}
+#duBox{margin-top:12px}#duBox textarea{width:100%;height:130px;font:16px/1.4 ui-monospace,Menlo,monospace;border:2px solid var(--ink);padding:10px;margin-bottom:8px} /* Căn chỉnh khoảng cách trong và ngoài phần tử */
 [hidden]{display:none!important}#duTabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}#duTabs button{font:700 18px/1 "Alegreya Sans",sans-serif;min-height:48px;padding:0 18px;background:#fff;border:2px solid var(--ink);color:var(--ink);cursor:pointer}#duTabs button:hover{background:#e4ecec}#duTabs button[aria-pressed=true]{background:var(--ye)}
-#lim{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}.rs{background:#e4ecec;padding:12px}.rs label{font-size:16px;display:block;margin-top:8px}.rs label:first-child{margin:0;height:44px;padding-top:9px;font-size:18px}.rs span{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:6px;margin-top:3px}#duan .rs input[data-r=n]{font-weight:700}
-.lk{background:none;border:0;font:inherit;font-size:16px;text-decoration:underline;color:#3f4d5c;cursor:pointer;min-height:36px;padding:0;margin-top:4px}
-#duan input,#duan select{font:inherit;font-size:16px;color:inherit;background:#fff;border:1px solid #9fb0b3;height:44px;padding:0 8px;width:100%;border-radius:0}
-.hd2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 24px;margin-top:32px}.ck{display:flex;gap:10px;align-items:center;font-size:17px;min-height:44px;cursor:pointer}#duan .ck input{width:24px;height:24px;margin:0;accent-color:#1b2140;flex:none}
+#lim{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}.rs{background:#e4ecec;padding:12px}.rs label{font-size:16px;display:block;margin-top:8px}.rs label:first-child{margin:0;height:44px;padding-top:9px;font-size:18px}.rs span{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:6px;margin-top:3px}#duan .rs input[data-r=n]{font-weight:700} /* Quy định màu chữ hoặc màu nền */
+.lk{background:none;border:0;font:inherit;font-size:16px;text-decoration:underline;color:#3f4d5c;cursor:pointer;min-height:36px;padding:0;margin-top:4px} /* Quy định màu chữ hoặc màu nền */
+#duan input,#duan select{font:inherit;font-size:16px;color:inherit;background:#fff;border:1px solid #9fb0b3;height:44px;padding:0 8px;width:100%;border-radius:0} /* Quy định màu chữ hoặc màu nền */
+.hd2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 24px;margin-top:32px}.ck{display:flex;gap:10px;align-items:center;font-size:17px;min-height:44px;cursor:pointer}#duan .ck input{width:24px;height:24px;margin:0;accent-color:#1b2140;flex:none} /* Quy định màu chữ hoặc màu nền */
 .nm{min-width:216px}
 .swh{display:flex;gap:12px;align-items:center;flex-wrap:wrap}#duan .swh select{width:auto;font:600 18px "Alegreya Sans",sans-serif}
 #duRes{background:#1b2140;color:#fdf1d6;padding:24px 26px;display:grid;gap:18px;align-content:start}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:22px;align-items:start}
 #duRes .num{font-size:clamp(30px,3.6vw,46px);color:var(--ye)}#duRes p{margin-top:8px}#duRes .ga:first-child{margin-top:0}#duRes .ga div{flex-direction:row}#duRes .ga i{height:10px}#duRes .ga{font-size:16px;margin-top:12px}
-.tw{overflow-x:auto;margin-top:18px}
+.tw{overflow-x:auto;margin-top:18px} /* Căn chỉnh khoảng cách trong và ngoài phần tử */
 #duT{border-collapse:collapse;width:100%;min-width:1040px;font-size:16px}
-#duT th{font-size:15px;text-align:start;padding:6px 4px;line-height:1.15;vertical-align:bottom;border-bottom:2px solid var(--ink)}
-#duT td{padding:6px 4px;vertical-align:top;border-bottom:1px solid #d5dfe0}
+#duT th{font-size:15px;text-align:start;padding:6px 4px;line-height:1.15;vertical-align:bottom;border-bottom:2px solid var(--ink)} /* Quy định kiểu chữ, cỡ chữ hoặc độ đậm */
+#duT td{padding:6px 4px;vertical-align:top;border-bottom:1px solid #d5dfe0} /* Căn chỉnh khoảng cách trong và ngoài phần tử */
 #duT .kq{font-weight:700;line-height:1.2;padding-top:16px;white-space:nowrap}#duT tr.on td{background:#fff3c9}#duT .why{font-size:15px;line-height:1.3;color:#3f4d5c;margin-top:5px}
-#duT input.n{text-align:end}#duT input.c{width:26px;height:26px;margin:9px auto;display:block;accent-color:#1b2140}
-#duT input{padding:0 6px}#duT .x{background:none;border:0;font:inherit;font-size:24px;width:44px;height:44px;cursor:pointer;color:#4a5b66}
-.d2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;margin-top:34px}
+#duT input.n{text-align:end}#duT input.c{width:26px;height:26px;margin:9px auto;display:block;accent-color:#1b2140} /* Quy định màu chữ hoặc màu nền */
+#duT input{padding:0 6px}#duT .x{background:none;border:0;font:inherit;font-size:24px;width:44px;height:44px;cursor:pointer;color:#4a5b66} /* Quy định màu chữ hoặc màu nền */
+.d2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;margin-top:34px} /* Thiết lập cách bố cục các phần tử */
 .bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.4em;gap:12px;align-items:center;margin-top:8px;font-size:17px;line-height:1.2}.bar i{height:20px;background:#e4ecec;display:block}.bar u{display:block;height:100%;background:#1f7a7d}.bar.b u{background:#c98500}.bar b{text-align:end}.bar.now{font-weight:700}
-.d2 p{margin-top:12px}.nt{font-size:16px;color:#4a5b66}
-@media(max-width:860px){#duan .top .in,.two,.d2{grid-template-columns:minmax(0,1fr)}#duArt{max-height:104px;margin-top:-18px}#duan .top p{margin-bottom:18px}#duT{font-size:16px}.bar{grid-template-columns:7.6em minmax(0,1fr) 3em}}
-@media(max-width:700px){.tw{overflow:visible}#duan #duT{min-width:0!important;width:100%;display:block}#duan #duT thead{display:none}#duan #duT tbody{display:grid;gap:12px}#duan #duT tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;padding:8px 12px 12px;border:1px solid #9fb0b3}#duan #duT tr.on{background:#fff3c9}#duan #duT td{display:block;padding:0;border:0;background:none}#duan #duT td[data-l]::before{content:attr(data-l);font-size:15px;line-height:1.15;min-height:36px;display:flex;align-items:flex-end;padding-bottom:4px}#duan #duT td.kq{grid-column:1/3;order:-3;align-self:center;font-size:19px}#duan #duT td.xx{order:-2;text-align:end}#duan #duT td.nm{grid-column:1/-1;min-width:0;order:-1}#duan #duT td input,#duan #duT td select{width:100%!important}#duan #duT td input.c{width:28px!important;height:28px;margin:8px 0}}
+.d2 p{margin-top:12px}.nt{font-size:16px;color:#4a5b66} /* Quy định màu chữ hoặc màu nền */
+@media(max-width:860px){#duan .top .in,.two,.d2{grid-template-columns:minmax(0,1fr)}#duArt{max-height:104px;margin-top:-18px}#duan .top p{margin-bottom:18px}#duT{font-size:16px}.bar{grid-template-columns:7.6em minmax(0,1fr) 3em}} /* Quy định kiểu chữ, cỡ chữ hoặc độ đậm */
+@media(max-width:700px){.tw{overflow:visible}#duan #duT{min-width:0!important;width:100%;display:block}#duan #duT thead{display:none}#duan #duT tbody{display:grid;gap:12px}#duan #duT tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;padding:8px 12px 12px;border:1px solid #9fb0b3}#duan #duT tr.on{background:#fff3c9}#duan #duT td{display:block;padding:0;border:0;background:none}#duan #duT td[data-l]::before{content:attr(data-l);font-size:15px;line-height:1.15;min-height:36px;display:flex;align-items:flex-end;padding-bottom:4px}#duan #duT td.kq{grid-column:1/3;order:-3;align-self:center;font-size:19px}#duan #duT td.xx{order:-2;text-align:end}#duan #duT td.nm{grid-column:1/-1;min-width:0;order:-1}#duan #duT td input,#duan #duT td select{width:100%!important}#duan #duT td input.c{width:28px!important;height:28px;margin:8px 0}} /* Quy định màu chữ hoặc màu nền */
 </style>
 <section id="duan">
  <div class="top"><div class="in"><div><h1>BudgetSel</h1><p>Nhập những thứ bạn đang cân nhắc và các giới hạn như tiền, giờ hay chỗ chứa. Công cụ tìm tổ hợp đáng giá nhất và nói rõ vì sao mỗi thứ được giữ hay bỏ. <a href="#mo">Xem cách máy chọn</a></p></div><svg id="duArt" viewBox="0 0 640 250" aria-hidden="true"></svg></div></div>
- <div class="bd"><div class="in">
+ <div class="bd"><div class="in"> <!-- Khung chứa để nhóm và bố cục phần tử -->
   <div id="duTabs" role="group" aria-label="Chọn mẫu"></div>
   <p class="nt" id="duNote"></p>
   <div class="two"><div><h3>Bạn bị giới hạn bởi điều gì?</h3>
-  <div id="lim"></div><button class="btn l" id="duRes1" type="button" style="margin-top:10px">Thêm giới hạn</button></div>
+  <div id="lim"></div><button class="btn l" id="duRes1" type="button" style="margin-top:10px">Thêm giới hạn</button></div> <!-- Khung chứa để nhóm và bố cục phần tử -->
   <div id="duRes"><div><div class="num" id="duH">Đang tính</div><p id="duS"></p></div><div id="duG"></div></div></div>
   <div class="hd2"><h3>Danh sách của bạn</h3><label class="ck" for="duAdv"><input type="checkbox" id="duAdv" class="c">Hiện ràng buộc: thứ này cần thứ kia, hai thứ trùng nhau</label></div>
   <div class="tools"><button class="btn" id="duAdd" type="button">Thêm dòng</button><button class="btn l" id="duPasteB" type="button">Dán từ Excel</button><button class="btn l" id="duFileB" type="button">Nạp tệp Excel, CSV</button><button class="btn l" id="duTpl" type="button" hidden>Tải tệp mẫu</button><button class="btn l" id="duUndo" type="button">Hoàn tác</button><button class="btn l" id="duSam" type="button">Đặt lại mẫu</button><input type="file" id="duFile" accept=".xlsx,.xls,.csv,.txt" hidden aria-label="Chọn tệp dữ liệu"></div>
   <div id="duBox" hidden><textarea id="duTxt" aria-label="Dữ liệu dán từ Excel" placeholder="Dán cả dòng tiêu đề, ví dụ: Tên, Điểm, Tiền (nghìn đ), Giờ"></textarea><button class="btn" id="duLoad" type="button">Nạp dữ liệu này</button></div>
   <p id="duMsg" role="status"></p>
-  <div class="tw"><table id="duT"><thead></thead><tbody></tbody></table></div>
+  <div class="tw"><table id="duT"><thead></thead><tbody></tbody></table></div> <!-- Khung chứa để nhóm và bố cục phần tử -->
   <div class="d2"><div><h3>So với lựa chọn của bạn</h3><div id="duC"></div></div><div><h3 class="swh"><label for="duSw">Nếu thay đổi</label> <select id="duSw"></select></h3><div id="duB"></div></div></div>
   <h3 style="margin-top:34px">Mang kết quả đi</h3><div class="tools"><button class="btn" id="duX" type="button" hidden>Tải báo cáo Excel</button><button class="btn" id="duP" type="button" hidden>Tải báo cáo PDF</button><button class="btn l" id="duCp" type="button">Sao chép báo cáo</button><button class="btn l" id="duCt" type="button">Sao chép bảng cho Excel</button></div><p id="duMsg2" role="status" style="margin-top:10px"></p>
  </div></div>
@@ -89,16 +89,16 @@ a{color:inherit}
 
 <style>
 #mo{height:84vh;height:84svh;min-height:520px}
-#mo .stage{position:relative;height:100%;background:linear-gradient(#1a666f 0,#2b827f 38%,#9bbb92 52%,#f3c77c 61%,#f29a5e 71%,#e9774c 75%)}
-#mo .txt{position:absolute;left:max(5vw,16px);top:9svh;width:min(520px,90vw);color:#fff6df}
+#mo .stage{position:relative;height:100%;background:linear-gradient(#1a666f 0,#2b827f 38%,#9bbb92 52%,#f3c77c 61%,#f29a5e 71%,#e9774c 75%)} /* Quy định màu chữ hoặc màu nền */
+#mo .txt{position:absolute;left:max(5vw,16px);top:9svh;width:min(520px,90vw);color:#fff6df} /* Quy định màu chữ hoặc màu nền */
 #mo h2{font-size:clamp(38px,5vw,68px);font-weight:900;line-height:.98}
-#mo .txt p{font-size:clamp(19px,1.7vw,23px);margin-top:20px;max-width:30em}
+#mo .txt p{font-size:clamp(19px,1.7vw,23px);margin-top:20px;max-width:30em} /* Quy định kiểu chữ, cỡ chữ hoặc độ đậm */
 #mo .go{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-top:24px}
-.btn{font:700 18px/1 "Alegreya Sans",sans-serif;min-height:46px;padding:0 20px;border:0;background:var(--ye);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
-.btn:hover{background:#ffe08a}
+.btn{font:700 18px/1 "Alegreya Sans",sans-serif;min-height:46px;padding:0 20px;border:0;background:var(--ye);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none} /* Quy định màu chữ hoặc màu nền */
+.btn:hover{background:#ffe08a} /* Quy định màu chữ hoặc màu nền */
 #truyen{position:relative}#ve{position:sticky;bottom:16px;z-index:6;display:flex;width:max-content;margin:-62px max(3vw,16px) 16px auto;outline:2px solid var(--ink)}
 #padbox{position:absolute;right:2vw;bottom:-7svh;height:88svh;aspect-ratio:1120/870}
-#padbox svg{height:100%;width:100%;overflow:visible}
+#padbox svg{height:100%;width:100%;overflow:visible} /* Quy định kích thước khung hiển thị */
 @media(max-width:860px){#mo .txt{top:5svh}#padbox{height:50svh;right:auto;left:50%;transform:translateX(-52%)}#mo .txt p{margin-top:12px;font-size:18px}#mo .go{margin-top:14px}}
 </style>
 <section id="mo"><div class="stage">
@@ -109,22 +109,22 @@ a{color:inherit}
  <div class="go"><a class="btn" href="#kho">Xem câu chuyện</a><a class="btn q" href="#tuxep">Tự xếp tàu</a></div></div>
 </div></section>
 
-<div id="truyen" hidden>
+<div id="truyen" hidden> <!-- Khung chứa để nhóm và bố cục phần tử -->
 <style>
 #kho .stage{background:radial-gradient(90% 80% at 62% 45%,#2f7f7c 0,#1b5a60 45%,#103e47 100%)}
 #shelf{position:absolute;right:max(4vw,16px);left:calc(max(5vw,16px) + 450px);top:15svh;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2.6svh 14px}
 .it{position:relative;text-align:center;color:#fdf1d6;font-weight:700;font-size:16px;line-height:1.15}
-.it svg{width:100%;height:16svh;overflow:visible;border-bottom:9px solid #a4582c;box-shadow:0 5px 0 #5d2a16}
-.it span{display:block;margin-top:11px}.it small{font-size:15px;font-weight:400;color:#bfe0d8}
+.it svg{width:100%;height:16svh;overflow:visible;border-bottom:9px solid #a4582c;box-shadow:0 5px 0 #5d2a16} /* Quy định kích thước khung hiển thị */
+.it span{display:block;margin-top:11px}.it small{font-size:15px;font-weight:400;color:#bfe0d8} /* Quy định màu chữ hoặc màu nền */
 .it.off svg{opacity:.28}
-.it b{position:absolute;right:2px;top:-6px;font:700 24px/1 Phudu;color:var(--ye)}
-#ropes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.it b{position:absolute;right:2px;top:-6px;font:700 24px/1 Phudu;color:var(--ye)} /* Quy định màu chữ hoặc màu nền */
+#ropes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none} /* Quy định kích thước khung hiển thị */
 #count{position:absolute;right:max(4vw,16px);top:5svh;color:#fdf1d6;font-weight:700}
 @media(max-width:860px){#shelf{left:16px;top:7.5svh;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.4svh 8px}.it{font-size:13px}.it svg{height:9svh;border-bottom-width:6px}.it small{font-size:13px}.it span{margin-top:8px}.it b{font-size:18px}#count{top:2svh}}
 </style>
 <section id="kho"><div class="stage"><svg class="bg" id="khoBg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
  <div id="count" aria-hidden="true"></div><div id="shelf"></div><svg id="ropes" aria-hidden="true"></svg></div>
- <div class="steps">
+ <div class="steps"> <!-- Khung chứa để nhóm và bố cục phần tử -->
  <div class="step"><div class="tag"><h2>Kho nằm trong lòng hang</h2><p>Sáng mai tàu Sao La rời vịnh. Mười bốn thiết bị nặng tổng cộng 1.730 kg, chiếm 53 m³ và cần 95 giờ lắp đặt.</p><p>Sao La chỉ chở được <b>1.000 kg</b> và <b>28 m³</b>. Phi hành đoàn có <b>50 giờ</b> để lắp mọi thứ trước khi hết dưỡng khí dự phòng.</p></div></div>
  <div class="step"><div class="tag"><h2>Mỗi món là một câu hỏi có hay không</h2><p>An, kỹ sư trưởng khoang hàng, gán cho mỗi món một số: 1 là mang, 0 là để lại. Mười bốn câu hỏi cho ra 16.384 cách trả lời.</p><span class="fx">max Σ v<sub>j</sub>x<sub>j</sub>, với x<sub>j</sub> ∈ {0, 1}<br>Σ a<sub>ij</sub>x<sub>j</sub> ≤ b<sub>i</sub> cho kg, m³ và giờ</span></div></div>
  <div class="step"><div class="tag"><h2>Có món không đi một mình được</h2><p>Xe tự hành sống nhờ pin mặt trời. Nhà kính sống nhờ máy lọc nước. Mang món đầu thì phải mang cả món sau.</p><span class="fx">x<sub>xe</sub> ≤ x<sub>pin</sub><br>x<sub>nhà kính</sub> ≤ x<sub>lọc nước</sub></span></div></div>
@@ -132,13 +132,13 @@ a{color:inherit}
  </div></section>
 
 <style>
-#thamlam .stage{background:linear-gradient(#2d6f7c,#e8a66a 62%,#d9744a)}
+#thamlam .stage{background:linear-gradient(#2d6f7c,#e8a66a 62%,#d9744a)} /* Quy định màu chữ hoặc màu nền */
 .ship{position:absolute;overflow:visible;height:76svh;aspect-ratio:300/720;left:62%;top:17svh}
 .ship .flame{display:none}
-#cable{position:absolute;left:0;right:0;height:5px;background:#3a2018}
-.hud{position:absolute;right:max(3vw,16px);top:24svh;width:250px;background:#1b2140;color:#fdf1d6;padding:18px 20px 20px}
-.hud .num{font-size:64px;line-height:.95;color:var(--ye)}
-.hud .lab{font-size:16px}
+#cable{position:absolute;left:0;right:0;height:5px;background:#3a2018} /* Quy định màu chữ hoặc màu nền */
+.hud{position:absolute;right:max(3vw,16px);top:24svh;width:250px;background:#1b2140;color:#fdf1d6;padding:18px 20px 20px} /* Quy định màu chữ hoặc màu nền */
+.hud .num{font-size:64px;line-height:.95;color:var(--ye)} /* Quy định màu chữ hoặc màu nền */
+.hud .lab{font-size:16px} /* Quy định kiểu chữ, cỡ chữ hoặc độ đậm */
 .ga{margin-top:12px;font-size:16px;line-height:1.2}.ga div{display:flex;justify-content:space-between;gap:8px}
 .ga i{display:block;height:10px;background:#3c4478;margin-top:5px}.ga i u{display:block;height:100%;background:#7fd0c6}.ga.full i u{background:var(--ye)}.ga.over i u{background:#ff8a73}
 @media(max-width:1180px){.ship{left:52%}.hud{width:210px}}
@@ -154,11 +154,11 @@ a{color:inherit}
  </div></section>
 
 <style>
-#chomsao .stage{background:linear-gradient(#0d1030,#1d2258 58%,#3a3f86 82%,#5a5a9c)}
-#tree{position:absolute;left:calc(max(5vw,16px) + 440px);top:15svh;height:64svh;overflow:visible;width:calc(97vw - max(5vw,16px) - 440px)}
-#say{position:absolute;left:calc(max(5vw,16px) + 440px);right:3vw;top:4.5svh;color:#fdf1d6;display:flex;flex-wrap:wrap;gap:4px 28px;align-items:baseline;font-size:20px}
+#chomsao .stage{background:linear-gradient(#0d1030,#1d2258 58%,#3a3f86 82%,#5a5a9c)} /* Quy định màu chữ hoặc màu nền */
+#tree{position:absolute;left:calc(max(5vw,16px) + 440px);top:15svh;height:64svh;overflow:visible;width:calc(97vw - max(5vw,16px) - 440px)} /* Quy định kích thước khung hiển thị */
+#say{position:absolute;left:calc(max(5vw,16px) + 440px);right:3vw;top:4.5svh;color:#fdf1d6;display:flex;flex-wrap:wrap;gap:4px 28px;align-items:baseline;font-size:20px} /* Quy định màu chữ hoặc màu nền */
 #say .num{font-size:40px;color:var(--ye)}#say span{min-width:7em}
-@media(max-width:860px){#tree{left:16px;width:calc(100vw - 32px);top:15svh;height:44svh}#say{left:16px;right:16px;top:2.5svh;font-size:16px;gap:0 18px}#say .num{font-size:30px}}
+@media(max-width:860px){#tree{left:16px;width:calc(100vw - 32px);top:15svh;height:44svh}#say{left:16px;right:16px;top:2.5svh;font-size:16px;gap:0 18px}#say .num{font-size:30px}} /* Quy định kiểu chữ, cỡ chữ hoặc độ đậm */
 </style>
 <section id="chomsao" class="dark"><div class="stage"><svg class="bg" id="csBg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><div id="say" aria-hidden="true"></div><svg id="tree" role="img" aria-label="Cây nhánh cận 73 nút vẽ như một chòm sao"></svg></div>
  <div class="steps">
@@ -170,10 +170,10 @@ a{color:inherit}
 
 <style>
 #catcanh .stage{background:#f7d9a6}
-#world{position:absolute;left:0;right:0;bottom:0;height:520svh;background:linear-gradient(#14173a 0,#1b2a63 20%,#2b6a9a 42%,#7fc0c4 62%,#f8dfae 82%,#f3a27c 92%,#e98a6c 100%)}
+#world{position:absolute;left:0;right:0;bottom:0;height:520svh;background:linear-gradient(#14173a 0,#1b2a63 20%,#2b6a9a 42%,#7fc0c4 62%,#f8dfae 82%,#f3a27c 92%,#e98a6c 100%)} /* Quy định màu chữ hoặc màu nền */
 #world>svg{position:absolute;left:0;width:100%}
 #ship2{z-index:2}#smoke{position:absolute;left:0;bottom:0;width:100%;height:100svh;z-index:3;overflow:visible}
-#catcanh .step:last-child{min-height:330vh;min-height:330svh;align-items:flex-start;padding-top:40svh}
+#catcanh .step:last-child{min-height:330vh;min-height:330svh;align-items:flex-start;padding-top:40svh} /* Thiết lập cách bố cục các phần tử */
 @media(max-width:860px){#catcanh .step:last-child{padding-top:55svh}}
 </style>
 <section id="catcanh"><div class="stage"><div id="world"><svg id="skyFar" viewBox="0 0 1600 4680" preserveAspectRatio="none" style="top:0;height:100%" aria-hidden="true"></svg><svg id="bay" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" style="bottom:0;height:100svh" aria-hidden="true"></svg></div>
@@ -186,30 +186,30 @@ a{color:inherit}
 
 <style>
 #hanhtrinh .stage{background:#14173a}
-#curve{position:absolute;left:calc(max(5vw,16px) + 450px);top:17svh;height:58svh;width:calc(95vw - max(5vw,16px) - 450px);overflow:visible}
+#curve{position:absolute;left:calc(max(5vw,16px) + 450px);top:17svh;height:58svh;width:calc(95vw - max(5vw,16px) - 450px);overflow:visible} /* Quy định kích thước khung hiển thị */
 #curve text{fill:#d9dcf5;font-size:16px}
-#curveT{position:absolute;left:calc(max(5vw,16px) + 450px);right:4vw;top:7svh;color:#fdf1d6;font-weight:700;font-size:20px}
+#curveT{position:absolute;left:calc(max(5vw,16px) + 450px);right:4vw;top:7svh;color:#fdf1d6;font-weight:700;font-size:20px} /* Quy định màu chữ hoặc màu nền */
 #tip{position:absolute;background:#fdf6e4;color:var(--ink);padding:6px 10px;font-size:16px;font-weight:700;pointer-events:none;display:none;z-index:4}
-details{margin-top:12px}summary{cursor:pointer;font-weight:700;min-height:32px}details table{border-collapse:collapse;font-size:16px;width:100%}details td,details th{text-align:end;padding:2px 6px 2px 0}
-@media(max-width:860px){#curve{left:44px;width:calc(100vw - 64px);top:14svh;height:38svh}#curveT{left:16px;right:16px;top:5svh;font-size:18px}}
+details{margin-top:12px}summary{cursor:pointer;font-weight:700;min-height:32px}details table{border-collapse:collapse;font-size:16px;width:100%}details td,details th{text-align:end;padding:2px 6px 2px 0} /* Quy định kiểu chữ, cỡ chữ hoặc độ đậm */
+@media(max-width:860px){#curve{left:44px;width:calc(100vw - 64px);top:14svh;height:38svh}#curveT{left:16px;right:16px;top:5svh;font-size:18px}} /* Quy định kiểu chữ, cỡ chữ hoặc độ đậm */
 </style>
 <section id="hanhtrinh" class="dark"><div class="stage"><svg class="bg" id="htBg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div id="curveT"></div><svg id="curve" role="img" aria-label="Điểm tối ưu khi thay đổi giới hạn của tàu"></svg><div id="tip"></div></div>
- <div class="steps">
+ <div class="steps"> <!-- Khung chứa để nhóm và bố cục phần tử -->
  <div class="step"><div class="tag"><h2>Giá mà tàu khỏe hơn?</h2><p>Trên đường bay, An giải lại bài toán với những con tàu tưởng tượng. Tàu chở được gấp đôi, 2.000 kg, vẫn chỉ được 83 điểm. Từ 900 kg trở lên, thêm sức chở là vô ích.</p></div></div>
  <div class="step"><div class="tag"><h2>Giá mà khoang rộng hơn?</h2><p>Thêm 4 m³ thì được thêm đúng 1 điểm, vì giờ lắp cũng đã gần cạn: 49 trên 50. Nhưng khoang hẹp đi 4 m³ thì mất ngay 7 điểm.</p><p>Biết cái gì đang chật quan trọng hơn biết cái gì đang to.</p><details><summary>Xem bảng số</summary><div id="senTab"></div></details></div></div>
  <div class="step"><div class="tag"><h2>Bảy tháng sau</h2><p>Đàn bầu đã lên dây lại ba lần. Ngoài cửa sổ, chấm đỏ lớn dần thành một thế giới.</p></div></div>
  </div></section>
 
 <style>
-#saohoa .stage{background:linear-gradient(#a9572f,#d98b4a 38%,#f0bd7c 62%)}
+#saohoa .stage{background:linear-gradient(#a9572f,#d98b4a 38%,#f0bd7c 62%)} /* Quy định màu chữ hoặc màu nền */
 #saohoa .bg g{will-change:transform}
 #cmp{position:absolute;right:max(3vw,16px);top:7svh;width:min(480px,46vw);background:#fdf6e4;padding:16px 20px 18px}
-#cmp h3{font-size:22px;margin-bottom:4px}#cmp .r{display:grid;grid-template-columns:8.4em 1fr 2.2em;gap:10px;align-items:center;margin-top:8px;font-size:17px;line-height:1.15}
+#cmp h3{font-size:22px;margin-bottom:4px}#cmp .r{display:grid;grid-template-columns:8.4em 1fr 2.2em;gap:10px;align-items:center;margin-top:8px;font-size:17px;line-height:1.15} /* Quy định kiểu chữ, cỡ chữ hoặc độ đậm */
 #cmp .r i{height:18px;background:#ecdfc3}#cmp .r u{display:block;height:100%;transition:width .5s}#cmp .r b{font:700 24px/1 Phudu;text-align:end}
-@media(max-width:860px){#saohoa .stage{background:linear-gradient(#a9572f,#d98b4a 30%,#f0bd7c 50%,#6d3220 70%)}#shBg{height:74svh!important}#cmp{left:0;right:0;top:0;width:auto;padding:10px 16px 12px}#cmp .r{font-size:16px;margin-top:5px;grid-template-columns:7.6em 1fr 2.2em}#cmp .r i{height:13px}}
+@media(max-width:860px){#saohoa .stage{background:linear-gradient(#a9572f,#d98b4a 30%,#f0bd7c 50%,#6d3220 70%)}#shBg{height:74svh!important}#cmp{left:0;right:0;top:0;width:auto;padding:10px 16px 12px}#cmp .r{font-size:16px;margin-top:5px;grid-template-columns:7.6em 1fr 2.2em}#cmp .r i{height:13px}} /* Quy định màu chữ hoặc màu nền */
 </style>
 <section id="saohoa"><div class="stage"><svg class="bg" id="shBg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><div id="cmp"></div></div>
- <div class="steps">
+ <div class="steps"> <!-- Khung chứa để nhóm và bố cục phần tử -->
  <div class="step"><div class="tag"><h2>Sao Hỏa không đọc bản kế hoạch</h2><p>83 điểm được chấm cho một ngày đẹp trời. Hành tinh này có ba kiểu ngày xấu, và giá trị từng món đổi theo mỗi kiểu.</p></div></div>
  <div class="step"><div class="tag"><h2>Bão bụi</h2><p>Bụi phủ kín pin mặt trời, drone không bay được. Lúc này mới thấy tiếc cái ăng-ten và trạm thời tiết đã để ở nhà.</p><p>Phương án 83 điểm chỉ còn <b>58</b>.</p></div></div>
  <div class="step"><div class="tag"><h2>Đêm lạnh sâu</h2><p>Phobos và Deimos mọc trên nền trời đen. Lò sưởi, món từng bị An gỡ xuống, giờ đáng giá gấp ba.</p></div></div>
@@ -217,40 +217,40 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:700;min-height:32px}d
  <div class="step"><div class="tag"><h2>Chuẩn bị cho ngày tệ nhất</h2><p>Đổi câu hỏi: chọn khoang hàng sao cho ngày tệ nhất vẫn khá nhất.</p><span class="fx">max<sub>x</sub> min<sub>s</sub> Σ v<sub>j</sub><sup>(s)</sup>x<sub>j</sub></span><p>Bỏ máy in nhà và drone, lấy lại ba món đã gỡ, thêm máy khoan băng. Ngày đẹp trời mất 4 điểm. Ngày tệ nhất được thêm <b>22</b>.</p></div></div>
  </div></section>
 
-<a class="btn" id="ve" href="#duan">Về công cụ</a>
+<a class="btn" id="ve" href="#duan">Về công cụ</a> <!-- Thẻ cấu trúc giao diện HTML -->
 <style>
-#tuxep{background:linear-gradient(#5e4a48 0,#8a6a5c 24svh,#7fb2c4 54svh,#c9e6ec 70svh,#5b3327 70svh);color:#fdf1d6}
+#tuxep{background:linear-gradient(#5e4a48 0,#8a6a5c 24svh,#7fb2c4 54svh,#c9e6ec 70svh,#5b3327 70svh);color:#fdf1d6} /* Quy định màu chữ hoặc màu nền */
 #dusk{position:relative;height:88svh;overflow:hidden}
 #dusk svg{position:absolute;inset:0;width:100%;height:100%}
-#dusk div{position:absolute;left:max(5vw,16px);top:9svh;width:min(620px,88vw)}
-#dusk h2{font-size:clamp(34px,5vw,64px)}#dusk p{margin-top:14px;font-size:20px}
+#dusk div{position:absolute;left:max(5vw,16px);top:9svh;width:min(620px,88vw)} /* Quy định kích thước khung hiển thị */
+#dusk h2{font-size:clamp(34px,5vw,64px)}#dusk p{margin-top:14px;font-size:20px} /* Quy định kiểu chữ, cỡ chữ hoặc độ đậm */
 #lab{background:#4a2419;padding:clamp(30px,5vw,64px) max(5vw,16px)}
 .in{max-width:1240px;margin:0 auto}
 #lab h2,#toan h2{font-size:clamp(28px,3.6vw,44px)}
-.lg{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;margin-top:22px;align-items:start}
-#pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:10px}
-#pick button{font:inherit;font-size:16px;line-height:1.2;color:#fdf1d6;background:#63321f;border:0;padding:12px 8px 10px;cursor:pointer;text-align:center}
-#pick button svg{height:74px;width:100%;opacity:.55;margin-bottom:6px}#pick b{display:block;font-size:17px}
+.lg{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;margin-top:22px;align-items:start} /* Thiết lập cách bố cục các phần tử */
+#pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:10px} /* Thiết lập cách bố cục các phần tử */
+#pick button{font:inherit;font-size:16px;line-height:1.2;color:#fdf1d6;background:#63321f;border:0;padding:12px 8px 10px;cursor:pointer;text-align:center} /* Quy định màu chữ hoặc màu nền */
+#pick button svg{height:74px;width:100%;opacity:.55;margin-bottom:6px}#pick b{display:block;font-size:17px} /* Quy định kiểu chữ, cỡ chữ hoặc độ đậm */
 #pick button:hover{background:#75402a}#pick button[aria-pressed=true]{background:var(--ye);color:var(--ink)}#pick button[aria-pressed=true] svg{opacity:1}
 #side{background:#1b2140;padding:20px 22px;position:sticky;top:16px}
-#side .ga{margin-top:12px;font-size:16px}#side .ga div{flex-direction:row}#side .ga i{height:10px}#side .num{font-size:60px;color:var(--ye)}#why{margin-top:12px;font-size:17px;min-height:3em;line-height:1.3}
-.bs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.bs .btn{padding:0 14px;font-size:17px}.btn.q{background:#3c4478;color:#fdf1d6}.btn.q:hover{background:#4d5796}
+#side .ga{margin-top:12px;font-size:16px}#side .ga div{flex-direction:row}#side .ga i{height:10px}#side .num{font-size:60px;color:var(--ye)}#why{margin-top:12px;font-size:17px;min-height:3em;line-height:1.3} /* Quy định màu chữ hoặc màu nền */
+.bs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.bs .btn{padding:0 14px;font-size:17px}.btn.q{background:#3c4478;color:#fdf1d6}.btn.q:hover{background:#4d5796} /* Quy định màu chữ hoặc màu nền */
 .sl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:20px}.sl label{font-weight:700}.sl input{width:100%;height:44px;accent-color:#ffcf4a;display:block}
-#plans{margin-top:30px}#plans h3{font-size:24px;margin-bottom:8px}
+#plans{margin-top:30px}#plans h3{font-size:24px;margin-bottom:8px} /* Quy định kiểu chữ, cỡ chữ hoặc độ đậm */
 .pl{display:grid;grid-template-columns:11em minmax(0,1fr) auto;gap:14px;align-items:center;padding:9px 0;border-top:1px solid #7c4a33}
 .pl .tr{height:20px;background:#63321f}.pl .tr u{display:block;height:100%;background:#7fd0c6}.pl.op .tr u{background:var(--ye)}.pl em{font-style:normal;grid-column:2/-1;font-size:16px;color:#ecc9ae;margin-top:-6px}
 .pl .x{background:none;border:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;min-height:32px}
-#toan{background:#103e47;color:#fdf1d6;padding:clamp(30px,5vw,64px) max(5vw,16px)}
+#toan{background:#103e47;color:#fdf1d6;padding:clamp(30px,5vw,64px) max(5vw,16px)} /* Quy định màu chữ hoặc màu nền */
 .mt{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,4vw,60px);margin-top:18px}.mt .fx{font-size:24px;border:0;padding:0}.mt li{margin-bottom:8px}.mt ul{padding-left:1.1em;margin:0}
-footer{background:#103e47;color:#a9ccc6;padding:0 max(5vw,16px) 40px;font-size:16px}
-@media(max-width:860px){.lg,.mt{grid-template-columns:minmax(0,1fr)}#side{position:static}.sl{grid-template-columns:minmax(0,1fr);gap:4px}#pick{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#pick button{font-size:14px;padding:8px 4px}#pick b{font-size:15px}#pick button svg{height:52px}.pl{grid-template-columns:minmax(0,1fr) auto}.pl .tr{grid-column:1/-1;order:3}.pl em{grid-column:1/-1;order:4;margin:0}}
+footer{background:#103e47;color:#a9ccc6;padding:0 max(5vw,16px) 40px;font-size:16px} /* Quy định màu chữ hoặc màu nền */
+@media(max-width:860px){.lg,.mt{grid-template-columns:minmax(0,1fr)}#side{position:static}.sl{grid-template-columns:minmax(0,1fr);gap:4px}#pick{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#pick button{font-size:14px;padding:8px 4px}#pick b{font-size:15px}#pick button svg{height:52px}.pl{grid-template-columns:minmax(0,1fr) auto}.pl .tr{grid-column:1/-1;order:3}.pl em{grid-column:1/-1;order:4;margin:0}} /* Quy định kiểu chữ, cỡ chữ hoặc độ đậm */
 </style>
 <section id="tuxep">
  <div id="dusk"><svg id="duskBg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><div><h2>Hoàng hôn trên Sao Hỏa có màu xanh</h2><p>Bụi mịn trong khí quyển để lọt ánh xanh quanh Mặt Trời lặn. An gảy một câu đàn bầu, rồi mở lại danh sách. Lần này đến lượt bạn.</p></div></div>
- <div id="lab"><div class="in"><h2>Xếp khoang tàu của bạn</h2>
+ <div id="lab"><div class="in"><h2>Xếp khoang tàu của bạn</h2> <!-- Khung chứa để nhóm và bố cục phần tử -->
   <div class="lg"><div><div id="pick"></div>
    <div class="sl"><label for="c0"><span id="l0"></span><input type="range" id="c0" min="500" max="2000" step="10"></label><label for="c1"><span id="l1"></span><input type="range" id="c1" min="14" max="56" step="1"></label><label for="c2"><span id="l2"></span><input type="range" id="c2" min="25" max="100" step="1"></label></div></div>
-   <div id="side"><div class="num" id="sc"></div><div>điểm, tối ưu là <b id="op"></b></div><div id="gs"></div><p id="why" role="status"></p>
+   <div id="side"><div class="num" id="sc"></div><div>điểm, tối ưu là <b id="op"></b></div><div id="gs"></div><p id="why" role="status"></p> <!-- Khung chứa để nhóm và bố cục phần tử -->
     <div class="bs"><button class="btn" id="keep" type="button">Lưu phương án</button><button class="btn q" id="show" type="button">Xem tối ưu</button><button class="btn q" id="undo" type="button">Hoàn tác</button><button class="btn q" id="clr" type="button">Dỡ hết</button></div></div></div>
   <div id="plans"></div><p style="margin-top:28px"><a class="btn" href="#duan">Về công cụ</a></p></div></div>
 </section>
