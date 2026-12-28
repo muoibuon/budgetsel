@@ -1,6 +1,6 @@
 """Chụp ảnh hướng dẫn có tô sáng cho README (docs/huong-dan/*.jpg).
    Cần Python có playwright và Google Chrome:  python scripts/chup_huong_dan.py"""
-import functools, http.server, pathlib, threading
+import functools, http.server, pathlib, threading  # Nạp thư viện Python phục vụ cho script
 from playwright.sync_api import sync_playwright
 
 GOC = pathlib.Path(__file__).resolve().parent.parent
@@ -41,15 +41,15 @@ HOP = r"""(cs) => cs.map(c => {
 })"""
 
 BUOC = {
-    "budgetsel": [
+    "budgetsel": [  # Thực hiện bước tiếp theo trong quy trình chụp ảnh
         ("1-chon-mau", [["#duTabs"]], "Chọn mẫu gần với việc của bạn, hoặc “Tạo từ đầu”"),
         ("2-gioi-han", [["h3:giới hạn bởi"]], "Nhập các giới hạn: tiền, giờ, cân nặng… Bấm “Thêm giới hạn” nếu cần"),
         ("3-danh-sach", [["cha:#duAdd"], ["cot:1,5", "cot:2,5", "cot:3,5"]], "Điền từng món: mức cần (1–10) và chi phí. Có thể dán từ Excel hoặc nạp tệp"),
         ("4-ghim-luat", [["cha:#duAdv"], ["cot:5,5"]], "Ghim “Bắt buộc” hay “Loại”; bật ràng buộc: thứ này cần thứ kia, hai thứ trùng nhau"),
         ("5-ket-qua", [["#duRes"]], "Đọc kết quả: chọn món nào, đã chứng nhận tối ưu chưa, mỗi giới hạn còn dư bao nhiêu"),
-        ("6-so-sanh", [["h3:So với lựa chọn"], ["h3:Nếu thay đổi"]], "So với cách bạn định chọn, và xem kết quả đổi ra sao khi nới hay siết giới hạn"),
+        ("6-so-sanh", [["h3:So với lựa chọn"], ["h3:Nếu thay đổi"]], "So với cách bạn định chọn, và xem kết quả đổi ra sao khi nới hay siết giới hạn"),  # Thực hiện bước tiếp theo trong quy trình chụp ảnh
         ("7-mang-di", [["cha:#duX"]], "Tải báo cáo Excel, PDF hoặc sao chép bảng"),
-    ],
+    ],  # Thực hiện bước tiếp theo trong quy trình chụp ảnh
     "vali": [
         ("8-thuat-toan", [["#method", "#eps"]], "Bản Vali 7 kg: chọn thuật toán giải"),
         ("9-so-sanh-thuat-toan", [["#cmpS"]], "So sánh các thuật toán trên cùng dữ liệu: điểm, số nút, thời gian"),
@@ -59,7 +59,7 @@ BUOC = {
 }
 
 
-class May(http.server.SimpleHTTPRequestHandler):
+class May(http.server.SimpleHTTPRequestHandler):  # Định nghĩa lớp May
     def log_message(self, *a): pass
 
 
@@ -70,23 +70,23 @@ def chup():
         b = p.chromium.launch(channel="chrome")
         mo = lambda trang, cao: (lambda g: (g.goto(f"http://127.0.0.1:{s.server_address[1]}/{trang}/index.html"), g.wait_for_timeout(2500),
             # khung ghim khi cuộn (sticky) sẽ dính vào ảnh: bỏ ghim lúc chụp
-            g.evaluate("[...document.querySelectorAll('*')].forEach(e=>{if(getComputedStyle(e).position==='sticky')e.style.position='static'})"), g)[-1])(
+            g.evaluate("[...document.querySelectorAll('*')].forEach(e=>{if(getComputedStyle(e).position==='sticky')e.style.position='static'})"), g)[-1])(  # Gán giá trị cho biến
             b.new_page(viewport={"width": 1280, "height": cao}, device_scale_factor=1.5, color_scheme="light"))
-        for trang, ds in BUOC.items():
+        for trang, ds in BUOC.items():  # Vòng lặp duyệt lần lượt qua từng mục
             do = mo(trang, 860)                     # trang đo: tính vùng chụp
             for ten, cs, loi in ds:
                 vung = do.evaluate(HOP, cs); nhan = do.evaluate(VE, [vung, ten.split("-")[0], loi]); hop = vung + [nhan]
-                y0 = max(0, min(v[1] for v in hop) - 40); y1 = max(v[1] + v[3] for v in hop) + 40
-                y1 = min(y1, y0 + 1000, do.evaluate("document.documentElement.scrollHeight"))
+                y0 = max(0, min(v[1] for v in hop) - 40); y1 = max(v[1] + v[3] for v in hop) + 40  # Gán dữ liệu cho biến y0
+                y1 = min(y1, y0 + 1000, do.evaluate("document.documentElement.scrollHeight"))  # Gán dữ liệu cho biến y1
                 # mỗi ảnh chụp ở một trang mới, vẽ lớp phủ đúng một lần (vẽ lại trên cùng trang để lại bóng mờ)
-                g = mo(trang, round(y1 - y0))
-                g.evaluate(VE, [g.evaluate(HOP, cs), ten.split("-")[0], loi])
-                g.evaluate(f"window.scrollTo(0,{y0})"); g.wait_for_timeout(400)
-                g.screenshot(path=str(RA / f"{ten}.jpg"), type="jpeg", quality=82)
-                print(ten, f"{y1 - y0:.0f}px, cuộn {g.evaluate('scrollY')}/{y0:.0f}"); g.close()
-            do.close()
+                g = mo(trang, round(y1 - y0))  # Gán dữ liệu cho biến g
+                g.evaluate(VE, [g.evaluate(HOP, cs), ten.split("-")[0], loi])  # Thực hiện bước tiếp theo trong quy trình chụp ảnh
+                g.evaluate(f"window.scrollTo(0,{y0})"); g.wait_for_timeout(400)  # Thực hiện bước tiếp theo trong quy trình chụp ảnh
+                g.screenshot(path=str(RA / f"{ten}.jpg"), type="jpeg", quality=82)  # Gán giá trị cho biến
+                print(ten, f"{y1 - y0:.0f}px, cuộn {g.evaluate('scrollY')}/{y0:.0f}"); g.close()  # In kết quả tiến trình ra màn hình
+            do.close()  # Thực hiện bước tiếp theo trong quy trình chụp ảnh
         b.close()
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  # Kiểm tra điều kiện thực thi
     chup()
