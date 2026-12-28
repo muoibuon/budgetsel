@@ -52,6 +52,6 @@ jobs:
           path: out
           merge-multiple: true
       - name: Tạo bản phát hành
-        run: gh release create "$GITHUB_REF_NAME" out/* --title "Chọn gì, bỏ gì $GITHUB_REF_NAME" --notes-file docs/ghi-chu-phat-hanh.md
+        run: gh release create "$GITHUB_REF_NAME" out/* --title "BudgetSel $GITHUB_REF_NAME" --notes-file docs/ghi-chu-phat-hanh.md
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

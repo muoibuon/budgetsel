@@ -1,8 +1,8 @@
 {
-  "name": "chon-gi-bo-gi",
-  "productName": "Chon gi bo gi",
+  "name": "budgetsel",
+  "productName": "BudgetSel",
   "version": "1.0.0",
-  "description": "Chọn gì, bỏ gì: chọn những món hay dự án đáng giá nhất dưới các giới hạn, có chứng nhận tối ưu. Bản máy tính cho Windows và macOS.",
+  "description": "BudgetSel: chọn những món hay dự án đáng giá nhất dưới các giới hạn, có chứng nhận tối ưu. Bản máy tính cho Windows và macOS.",
   "main": "main.js",
   "author": "muoibuon",
   "private": true,
@@ -16,9 +16,9 @@
     "electron-builder": "^26.0.20"
   },
   "build": {
-    "appId": "io.github.muoibuon.chongibogi",
-    "productName": "Chon gi bo gi",
-    "artifactName": "Chon-gi-bo-gi-${version}-${os}-${arch}.${ext}",
+    "appId": "io.github.muoibuon.budgetsel",
+    "productName": "BudgetSel",
+    "artifactName": "BudgetSel-${version}-${os}-${arch}.${ext}",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -54,7 +54,7 @@
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
-      "shortcutName": "Chọn gì, bỏ gì"
+      "shortcutName": "BudgetSel"
     }
   }
 }

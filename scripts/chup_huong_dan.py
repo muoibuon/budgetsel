@@ -41,7 +41,7 @@ HOP = r"""(cs) => cs.map(c => {
 })"""
 
 BUOC = {
-    "chon-gi": [
+    "budgetsel": [
         ("1-chon-mau", [["#duTabs"]], "Chọn mẫu gần với việc của bạn, hoặc “Tạo từ đầu”"),
         ("2-gioi-han", [["h3:giới hạn bởi"]], "Nhập các giới hạn: tiền, giờ, cân nặng… Bấm “Thêm giới hạn” nếu cần"),
         ("3-danh-sach", [["cha:#duAdd"], ["cot:1,5", "cot:2,5", "cot:3,5"]], "Điền từng món: mức cần (1–10) và chi phí. Có thể dán từ Excel hoặc nạp tệp"),

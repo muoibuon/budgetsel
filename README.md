@@ -1,22 +1,22 @@
-<p align="center"><img src="build/icon.png" width="128" alt="Biểu tượng Chọn gì, bỏ gì"></p>
+<p align="center"><img src="build/icon.png" width="128" alt="Biểu tượng BudgetSel"></p>
 
-# Chọn gì, bỏ gì
+# BudgetSel
 
 Công cụ chọn những món (hay dự án) đáng giá nhất khi bị giới hạn về tiền, thời gian, cân nặng…, và **chứng nhận** không còn cách chọn nào tốt hơn. Bên dưới là thuật toán **nhánh cận** (branch and bound) cho bài toán cái túi nhiều ràng buộc. Đây là sản phẩm của bài tập lớn môn Toán rời rạc.
 
 Repo này đóng gói ứng dụng web thành app máy tính cho **Windows (.exe)** và **macOS (.dmg)**. Trong app có hai phần:
-- **Chọn gì, bỏ gì** (cửa sổ chính): nhập giới hạn và danh sách, ghim món, đọc kết quả, so sánh, xuất báo cáo Excel/PDF.
+- **BudgetSel** (cửa sổ chính): nhập giới hạn và danh sách, ghim món, đọc kết quả, so sánh, xuất báo cáo Excel/PDF.
 - **Vali 7 kg** (menu *Ứng dụng → Vali 7 kg*, hoặc `Ctrl/⌘ + 2`): bản thử để so sánh 5 thuật toán, nhiều kịch bản, độ nhạy và biên Pareto.
 
 ## Tải về
 
-Vào mục [**Releases**](https://github.com/muoibuon/chon-gi-bo-gi/releases/latest) rồi chọn tệp hợp với máy:
+Vào mục [**Releases**](https://github.com/muoibuon/budgetsel/releases/latest) rồi chọn tệp hợp với máy:
 
 | Máy | Tệp |
 |---|---|
-| Windows 10/11 | `Chon-gi-bo-gi-<phiên bản>-win-x64.exe` |
-| Mac chip Apple (M1, M2, M3, M4…) | `Chon-gi-bo-gi-<phiên bản>-mac-arm64.dmg` |
-| Mac chip Intel | `Chon-gi-bo-gi-<phiên bản>-mac-x64.dmg` |
+| Windows 10/11 | `BudgetSel-<phiên bản>-win-x64.exe` |
+| Mac chip Apple (M1, M2, M3, M4…) | `BudgetSel-<phiên bản>-mac-arm64.dmg` |
+| Mac chip Intel | `BudgetSel-<phiên bản>-mac-x64.dmg` |
 
 ### Mở lần đầu
 
@@ -24,7 +24,7 @@ App chưa được ký số nên hệ điều hành sẽ cảnh báo:
 - **Windows:** gặp màn hình *"Windows protected your PC"* thì bấm **More info** → **Run anyway**, rồi cài như bình thường.
 - **macOS:** mở tệp .dmg, kéo app vào **Applications**. Nếu macOS báo app *không thể mở* hoặc *bị hỏng*, mở **Terminal** và chạy:
   ```bash
-  xattr -cr "/Applications/Chon gi bo gi.app"
+  xattr -cr "/Applications/BudgetSel.app"
   ```
   rồi mở lại app.
 
@@ -32,7 +32,7 @@ App chạy được khi không có mạng: phông chữ và thư viện xuất E
 
 ## Hướng dẫn sử dụng
 
-### Chọn gì, bỏ gì
+### BudgetSel
 
 **1. Chọn mẫu.** Bắt đầu từ mẫu gần với việc của bạn (mua sắm, hành lý, việc trong tuần, nhập hàng, dự án câu lạc bộ), hoặc bấm *Tạo từ đầu*.
 
@@ -102,7 +102,7 @@ git tag v1.0.1 && git push origin v1.0.1
 ## Cấu trúc
 
 ```
-app/chon-gi/     ứng dụng chính (HTML, JS thuần)
+app/budgetsel/   ứng dụng chính (HTML, JS thuần)
 app/vali/        bản thử Vali 7 kg (một tệp HTML)
 main.js          cửa sổ và menu của app máy tính (Electron)
 scripts/         tải sẵn phông chữ và thư viện; chụp ảnh hướng dẫn

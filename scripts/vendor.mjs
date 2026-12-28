@@ -40,9 +40,9 @@ async function thuVien(thuMuc) {
 }
 
 const viec = [
-  ["phông chữ Chọn gì, bỏ gì", () => phong(path.join(GOC, "app", "chon-gi"))],
+  ["phông chữ BudgetSel", () => phong(path.join(GOC, "app", "budgetsel"))],
   ["phông chữ Vali 7 kg", () => phong(path.join(GOC, "app", "vali"))],
-  ["thư viện Excel/PDF", () => thuVien(path.join(GOC, "app", "chon-gi"))],
+  ["thư viện Excel/PDF", () => thuVien(path.join(GOC, "app", "budgetsel"))],
 ];
 for (const [ten, f] of viec) {
   try {

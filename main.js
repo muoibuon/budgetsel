@@ -1,10 +1,10 @@
 // Bản máy tính (Windows, macOS) cho hai ứng dụng web:
-// "Chọn gì, bỏ gì" (cửa sổ chính) và bản thử "Vali 7 kg" (so sánh thuật toán, Pareto, kịch bản).
+// "BudgetSel" (cửa sổ chính) và bản thử "Vali 7 kg" (so sánh thuật toán, Pareto, kịch bản).
 const { app, BrowserWindow, Menu, shell } = require("electron");
 const path = require("node:path");
 
 const TRANG = {
-  chon: { tep: path.join(__dirname, "app", "chon-gi", "index.html"), nen: "#103e47" },
+  chon: { tep: path.join(__dirname, "app", "budgetsel", "index.html"), nen: "#103e47" },
   vali: { tep: path.join(__dirname, "app", "vali", "index.html"), nen: "#ffffff" },
 };
 const cuaSo = {};
@@ -50,7 +50,7 @@ function menu() {
     {
       label: "Ứng dụng",
       submenu: [
-        { label: "Chọn gì, bỏ gì", accelerator: "CmdOrCtrl+1", click: () => mo("chon") },
+        { label: "BudgetSel", accelerator: "CmdOrCtrl+1", click: () => mo("chon") },
         { label: "Vali 7 kg: so sánh thuật toán, Pareto, kịch bản", accelerator: "CmdOrCtrl+2", click: () => mo("vali") },
         { type: "separator" },
         laMac ? { role: "close", label: "Đóng cửa sổ" } : { role: "quit", label: "Thoát" },

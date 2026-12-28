@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chọn gì, bỏ gì</title>
+<title>BudgetSel</title>
 <meta name="claude:search" content="Công cụ giúp chọn trong giới hạn: món mua theo ngân sách, hành lý theo cân nặng, việc trong tuần theo giờ, lô hàng theo vốn và chỗ kho, dự án câu lạc bộ, hoặc danh sách tự tạo. Người dùng nhập điểm và tới tám loại giới hạn, dán từ Excel hoặc nạp tệp, rồi nhận tổ hợp tối ưu, lý do từng dòng, so sánh khi giới hạn thay đổi và báo cáo Excel, PDF. Phần phụ là truyện cuộn trang có minh họa Chuyến tàu lên Sao Hỏa giải thích tham lam và nhánh cận. Còn gọi là knapsack solver, project selection, branch and bound explainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="vendor/fonts.css">
@@ -70,7 +70,7 @@ a{color:inherit}
 @media(max-width:700px){.tw{overflow:visible}#duan #duT{min-width:0!important;width:100%;display:block}#duan #duT thead{display:none}#duan #duT tbody{display:grid;gap:12px}#duan #duT tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;padding:8px 12px 12px;border:1px solid #9fb0b3}#duan #duT tr.on{background:#fff3c9}#duan #duT td{display:block;padding:0;border:0;background:none}#duan #duT td[data-l]::before{content:attr(data-l);font-size:15px;line-height:1.15;min-height:36px;display:flex;align-items:flex-end;padding-bottom:4px}#duan #duT td.kq{grid-column:1/3;order:-3;align-self:center;font-size:19px}#duan #duT td.xx{order:-2;text-align:end}#duan #duT td.nm{grid-column:1/-1;min-width:0;order:-1}#duan #duT td input,#duan #duT td select{width:100%!important}#duan #duT td input.c{width:28px!important;height:28px;margin:8px 0}}
 </style>
 <section id="duan">
- <div class="top"><div class="in"><div><h1>Chọn gì, bỏ gì</h1><p>Nhập những thứ bạn đang cân nhắc và các giới hạn như tiền, giờ hay chỗ chứa. Công cụ tìm tổ hợp đáng giá nhất và nói rõ vì sao mỗi thứ được giữ hay bỏ. <a href="#mo">Xem cách máy chọn</a></p></div><svg id="duArt" viewBox="0 0 640 250" aria-hidden="true"></svg></div></div>
+ <div class="top"><div class="in"><div><h1>BudgetSel</h1><p>Nhập những thứ bạn đang cân nhắc và các giới hạn như tiền, giờ hay chỗ chứa. Công cụ tìm tổ hợp đáng giá nhất và nói rõ vì sao mỗi thứ được giữ hay bỏ. <a href="#mo">Xem cách máy chọn</a></p></div><svg id="duArt" viewBox="0 0 640 250" aria-hidden="true"></svg></div></div>
  <div class="bd"><div class="in">
   <div id="duTabs" role="group" aria-label="Chọn mẫu"></div>
   <p class="nt" id="duNote"></p>
