@@ -8,7 +8,11 @@ Repo này đóng gói ứng dụng web thành app máy tính cho **Windows (.exe
 - **BudgetSel** (cửa sổ chính): nhập giới hạn và danh sách, ghim món, đọc kết quả, so sánh, xuất báo cáo Excel/PDF.
 - **Vali 7 kg** (menu *Ứng dụng → Vali 7 kg*, hoặc `Ctrl/⌘ + 2`): bản thử để so sánh 5 thuật toán, nhiều kịch bản, độ nhạy và biên Pareto.
 
-## Tải về
+## Dùng ngay trên web
+
+Không cần cài: **https://budgetsel.vercel.app** (bản thử Vali 7 kg ở https://budgetsel.vercel.app/vali/). Bản web và app máy tính dùng chung một mã nguồn; xuất Excel/PDF đều được.
+
+## Tải app máy tính
 
 Vào mục [**Releases**](https://github.com/muoibuon/budgetsel/releases/latest) rồi chọn tệp hợp với máy:
 
@@ -107,6 +111,7 @@ app/vali/        bản thử Vali 7 kg (một tệp HTML)
 main.js          cửa sổ và menu của app máy tính (Electron)
 scripts/         tải sẵn phông chữ và thư viện; chụp ảnh hướng dẫn
 build/icon.png   biểu tượng app
+vercel.json      cấu hình bản web trên Vercel (phục vụ thư mục app/)
 .github/workflows/build.yml   build .exe và .dmg trên GitHub Actions
 ```
 

@@ -1,0 +1,7 @@
+node_modules
+dist
+docs
+build
+*.md
+.env*
+.vercel

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "node scripts/vendor.mjs",
+  "outputDirectory": "app",
+  "redirects": [{ "source": "/", "destination": "/budgetsel/", "permanent": false }]
+}

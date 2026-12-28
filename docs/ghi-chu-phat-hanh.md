@@ -12,3 +12,5 @@ App chưa ký số nên hệ điều hành sẽ cảnh báo ở lần mở đầ
   `xattr -cr "/Applications/BudgetSel.app"`, rồi mở lại.
 
 Hướng dẫn sử dụng có hình: xem README của repo.
+
+Không muốn cài? Dùng bản web: https://budgetsel.vercel.app
