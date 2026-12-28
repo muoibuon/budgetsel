@@ -402,7 +402,7 @@ const exact1D=P=>!P.dep.length&&!P.exc.length&&!P.groups.length&&P.A.every((Ai,i
 let msgE="";
 function pareto(P){ // Định nghĩa hàm pareto để tái sử dụng
  const pts=new Map();msgE="";
- if(P.n<=20){search(P,{vecs:[P.c,P.r],bound:false,limit:3000,onLeaf:(d,cv)=>{const k=cv[1].toFixed(4),o=pts.get(k);if(!o||cv[0]>o.v+1e-9)pts.set(k,{v:cv[0],r:cv[1],x:Int8Array.from(d,z=>z===1?1:0)})}})} // Kiểm tra điều kiện trước khi chạy nhánh bên trong
+ if(P.n<=20){const q=search(P,{vecs:[P.c,P.r],bound:false,limit:3000,onLeaf:(d,cv)=>{const k=cv[1].toFixed(4),o=pts.get(k);if(!o||cv[0]>o.v+1e-9)pts.set(k,{v:cv[0],r:cv[1],x:Int8Array.from(d,z=>z===1?1:0)})}});if(q.stopped)msgE="Đã hết thời gian khi liệt kê; biên Pareto có thể chưa đầy đủ."} // Kiểm tra điều kiện trước khi chạy nhánh bên trong
  else if(!P.dep.length&&!P.exc.length&&!P.groups.length){let st=[{v:0,r:0,w:new Float64Array(P.m),x:new Int8Array(P.n)}];
   for(let j=0;j<P.n;j++){if(P.fix[j]===-1)continue;
    const add=st.map(s=>{const w=s.w.map((u,i)=>u+P.A[i][j]);if(w.some((u,i)=>u>P.b[i]+1e-9))return null;const x=Int8Array.from(s.x);x[j]=1;return {v:s.v+P.c[j],r:s.r+P.r[j],w,x}}).filter(Boolean);
