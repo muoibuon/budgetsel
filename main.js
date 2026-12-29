@@ -1,91 +1,91 @@
-// Bản máy tính (Windows, macOS) cho hai ứng dụng web: (da ra soat)
-// "BudgetSel" (cửa sổ chính) và bản thử "Vali 7 kg" (so sánh thuật toán, Pareto, kịch bản). (da ra soat)
-const { app, BrowserWindow, Menu, shell } = require("electron"); // Khai báo biến
+// Bản máy tính (Windows, macOS) cho hai ứng dụng web:
+// "BudgetSel" (cửa sổ chính) và bản thử "Vali 7 kg" (so sánh thuật toán, Pareto, kịch bản).
+const { app, BrowserWindow, Menu, shell } = require("electron");
 const path = require("node:path");
 
-const TRANG = { // Khởi tạo đối tượng (nhóm thông tin) TRANG
-  chon: { tep: path.join(__dirname, "app", "budgetsel", "index.html"), nen: "#103e47" }, // Thực thi bước xử lý logic tiếp theo của hàm
-  vali: { tep: path.join(__dirname, "app", "vali", "index.html"), nen: "#ffffff" }, // Thực thi bước xử lý logic tiếp theo của hàm
-}; // Thực thi bước xử lý logic tiếp theo của hàm
+const TRANG = {
+  chon: { tep: path.join(__dirname, "app", "budgetsel", "index.html"), nen: "#103e47" },
+  vali: { tep: path.join(__dirname, "app", "vali", "index.html"), nen: "#ffffff" },
+};
 const cuaSo = {};
 const laMac = process.platform === "darwin";
 
-function mo(ten) { // Định nghĩa hàm mo để tái sử dụng
+function mo(ten) {
   const cu = cuaSo[ten];
-  if (cu && !cu.isDestroyed()) { // Kiểm tra điều kiện trước khi chạy nhánh bên trong
-    if (cu.isMinimized()) cu.restore(); // Kiểm tra điều kiện trước khi chạy nhánh bên trong
+  if (cu && !cu.isDestroyed()) {
+    if (cu.isMinimized()) cu.restore();
     cu.focus();
     return cu;
-  } // Đóng khối lệnh / cấu trúc dữ liệu
-  const w = new BrowserWindow({ // Khai báo biến hằng w
-    width: 1280, // Thực thi bước xử lý logic tiếp theo của hàm
+  }
+  const w = new BrowserWindow({
+    width: 1280,
     height: 860,
     minWidth: 760,
     minHeight: 560,
-    show: false, // Thực thi bước xử lý logic tiếp theo của hàm
-    backgroundColor: TRANG[ten].nen, // Thực thi bước xử lý logic tiếp theo của hàm
+    show: false,
+    backgroundColor: TRANG[ten].nen,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
-  }); // Đóng khối lệnh / cấu trúc dữ liệu
-  w.once("ready-to-show", () => w.show()); // Thực thi bước xử lý logic tiếp theo của hàm
-  // Liên kết ra ngoài mở bằng trình duyệt, không mở trong app. (da ra soat)
-  w.webContents.setWindowOpenHandler(({ url }) => { // Thực thi bước xử lý logic tiếp theo của hàm
-    if (/^https?:/i.test(url)) shell.openExternal(url);
-    return { action: "deny" }; // Trả về đối tượng chứa các kết quả
   });
-  w.webContents.on("will-navigate", (e, url) => { // Thực thi bước xử lý logic tiếp theo của hàm
+  w.once("ready-to-show", () => w.show());
+  // Liên kết ra ngoài mở bằng trình duyệt, không mở trong app.
+  w.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:/i.test(url)) shell.openExternal(url);
+    return { action: "deny" };
+  });
+  w.webContents.on("will-navigate", (e, url) => {
     if (!url.startsWith("file:")) {
-      e.preventDefault(); // Thực thi bước xử lý logic tiếp theo của hàm
+      e.preventDefault();
       if (/^https?:/i.test(url)) shell.openExternal(url);
     }
   });
   w.on("closed", () => delete cuaSo[ten]);
-  w.loadFile(TRANG[ten].tep); // Thực thi bước xử lý logic tiếp theo của hàm
+  w.loadFile(TRANG[ten].tep);
   cuaSo[ten] = w;
-  return w; // Trả về kết quả của hàm
+  return w;
 }
 
 function menu() {
-  return Menu.buildFromTemplate([ // Trả về kết quả của hàm
+  return Menu.buildFromTemplate([
     ...(laMac ? [{ role: "appMenu" }] : []),
-    { // Thực thi bước xử lý logic tiếp theo của hàm
+    {
       label: "Ứng dụng",
       submenu: [
         { label: "BudgetSel", accelerator: "CmdOrCtrl+1", click: () => mo("chon") },
-        { label: "Vali 7 kg: so sánh thuật toán, Pareto, kịch bản", accelerator: "CmdOrCtrl+2", click: () => mo("vali") }, // Thực thi bước xử lý logic tiếp theo của hàm
-        { type: "separator" }, // Thực thi bước xử lý logic tiếp theo của hàm
+        { label: "Vali 7 kg: so sánh thuật toán, Pareto, kịch bản", accelerator: "CmdOrCtrl+2", click: () => mo("vali") },
+        { type: "separator" },
         laMac ? { role: "close", label: "Đóng cửa sổ" } : { role: "quit", label: "Thoát" },
       ],
     },
     { role: "editMenu", label: "Sửa" },
     {
-      label: "Xem", // Thực thi bước xử lý logic tiếp theo của hàm
+      label: "Xem",
       submenu: [
-        { role: "reload", label: "Tải lại" }, // Thực thi bước xử lý logic tiếp theo của hàm
+        { role: "reload", label: "Tải lại" },
         { type: "separator" },
         { role: "resetZoom", label: "Cỡ gốc" },
-        { role: "zoomIn", label: "Phóng to" }, // Thực thi bước xử lý logic tiếp theo của hàm
-        { role: "zoomOut", label: "Thu nhỏ" }, // Thực thi bước xử lý logic tiếp theo của hàm
-        { type: "separator" }, // Thực thi bước xử lý logic tiếp theo của hàm
+        { role: "zoomIn", label: "Phóng to" },
+        { role: "zoomOut", label: "Thu nhỏ" },
+        { type: "separator" },
         { role: "togglefullscreen", label: "Toàn màn hình" },
-        { role: "toggleDevTools", label: "Công cụ nhà phát triển" }, // Thực thi bước xử lý logic tiếp theo của hàm
-      ], // Thực thi bước xử lý logic tiếp theo của hàm
+        { role: "toggleDevTools", label: "Công cụ nhà phát triển" },
+      ],
     },
     { role: "windowMenu", label: "Cửa sổ" },
-  ]); // Đóng khối lệnh / cấu trúc dữ liệu
+  ]);
 }
 
 if (!app.requestSingleInstanceLock()) {
-  app.quit(); // Thực thi bước xử lý logic tiếp theo của hàm
-} else { // Thực thi bước xử lý logic tiếp theo của hàm
-  app.on("second-instance", () => mo("chon")); // Thực thi bước xử lý logic tiếp theo của hàm
-  app.whenReady().then(() => { // Thực thi bước xử lý logic tiếp theo của hàm
-    Menu.setApplicationMenu(menu()); // Thực thi bước xử lý logic tiếp theo của hàm
+  app.quit();
+} else {
+  app.on("second-instance", () => mo("chon"));
+  app.whenReady().then(() => {
+    Menu.setApplicationMenu(menu());
     mo("chon");
-    app.on("activate", () => { // Thực thi bước xử lý logic tiếp theo của hàm
-      if (BrowserWindow.getAllWindows().length === 0) mo("chon"); // Kiểm tra điều kiện trước khi chạy nhánh bên trong
+    app.on("activate", () => {
+      if (BrowserWindow.getAllWindows().length === 0) mo("chon");
     });
   });
-  app.on("window-all-closed", () => { // Thực thi bước xử lý logic tiếp theo của hàm
-    if (!laMac) app.quit(); // Kiểm tra điều kiện trước khi chạy nhánh bên trong
-  }); // Đóng khối lệnh / cấu trúc dữ liệu
-} // Đóng khối lệnh / cấu trúc dữ liệu
+  app.on("window-all-closed", () => {
+    if (!laMac) app.quit();
+  });
+}

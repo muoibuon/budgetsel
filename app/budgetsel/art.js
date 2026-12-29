@@ -1,6 +1,6 @@
 /* Phần vẽ: mọi hình đều là SVG sinh từ hàm, có hạt giống cố định. Ánh sáng luôn từ bên trái. */
-const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647; // Khai báo hàm rng bằng biến hằng
-const f1=z=>Math.round(z*10)/10; // Khai báo hàm f1 bằng biến hằng
+const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+const f1=z=>Math.round(z*10)/10;
 const C={iv:"#f7ead0",ivs:"#d6bd92",red:"#d8412f",reds:"#982a22",te:"#1f7a7d",ted:"#12505a",ye:"#ffcf4a",yes:"#d1902a",ink:"#1b2140",gl:"#aee0de",gls:"#6fb0b8",st:"#93a7ab",std:"#5a6e78",gr:"#5b9a55",grd:"#35703f"};
 const smooth=(pts,close)=>{let d=`M${f1(pts[0][0])} ${f1(pts[0][1])}`;for(let i=1;i<pts.length-1;i++){const [x,y]=pts[i],[a,b]=pts[i+1];d+=`Q${f1(x)} ${f1(y)} ${f1((x+a)/2)} ${f1((y+b)/2)}`}const l=pts[pts.length-1];d+=`L${f1(l[0])} ${f1(l[1])}`;return d+(close||"")};
 
@@ -25,7 +25,7 @@ const ICON=[
 /* Tàu Sao La: khung 300×720, khoang hàng cắt lớp ở (66,214)–(234,454) */
 const BAY={x:66,y:214,w:168,h:240,W:300,H:720};
 function shipSVG(){const riv=[];for(let y=150;y<=600;y+=18)for(const x of[56,244])if(y>140)riv.push(`<circle cx="${x}" cy="${y}" r="1.6"/>`);
- let net="";for(let k=1;k<4;k++)net+=`<path d="M66 ${214+60*k}H234" stroke="#c98b4b" stroke-width="4"/><path d="M66 ${218+60*k}H234" stroke="#5e3420" stroke-width="3"/>`; // Khai báo biến thay đổi được net
+ let net="";for(let k=1;k<4;k++)net+=`<path d="M66 ${214+60*k}H234" stroke="#c98b4b" stroke-width="4"/><path d="M66 ${218+60*k}H234" stroke="#5e3420" stroke-width="3"/>`;
  return `<g class="flame"><path d="M112 640Q150 900 188 640Z" fill="#ff9a3c"/><path d="M126 640Q150 820 174 640Z" fill="#ffe08a"/><path d="M138 640Q150 740 162 640Z" fill="#fffbe6"/></g>
  <path d="M52 470L4 610V652L58 620Z" fill="${C.red}"/><path d="M52 540L4 640V652L58 620Z" fill="${C.reds}"/><path d="M248 470L296 610V652L242 620Z" fill="${C.reds}"/><path d="M248 470L270 534 242 620Z" fill="#7b211c"/>
  <path d="M106 610H194L206 648H94Z" fill="${C.std}"/><path d="M150 610H194L206 648H150Z" fill="#3d4d58"/><path d="M102 624H198M98 636H202" stroke="#2b3742" stroke-width="2"/>
@@ -42,29 +42,29 @@ function shipSVG(){const riv=[];for(let y=150;y<=600;y+=18)for(const x of[56,244
  <path d="M76 560h44v26H76z" fill="none" stroke="#b39a6c" stroke-width="2.4"/><path d="M84 568h28M84 578h28" stroke="#b39a6c" stroke-width="2"/><circle cx="184" cy="574" r="11" fill="none" stroke="#b39a6c" stroke-width="2.4"/><path d="M178 574h12" stroke="#b39a6c" stroke-width="2.4"/>`}
 
 /* Núi đá vôi */
-function karst(seed,o){const r=rng(seed);let s=""; // Định nghĩa hàm karst để tái sử dụng
- for(let i=0;i<o.n;i++){const cx=o.x0+(i+.2+r()*.6)*(o.x1-o.x0)/o.n,w=o.w[0]+r()*(o.w[1]-o.w[0]),h=o.h[0]+r()*(o.h[1]-o.h[0]),pts=[],N=22; // Vòng lặp duyệt lần lượt qua từng phần tử
-  for(let k=0;k<=N;k++){const a=Math.PI*(1-k/N),ca=Math.cos(a),sa=Math.sin(a),jit=k>1&&k<N-1?(r()-.5):0; // Vòng lặp duyệt lần lượt qua từng phần tử
+function karst(seed,o){const r=rng(seed);let s="";
+ for(let i=0;i<o.n;i++){const cx=o.x0+(i+.2+r()*.6)*(o.x1-o.x0)/o.n,w=o.w[0]+r()*(o.w[1]-o.w[0]),h=o.h[0]+r()*(o.h[1]-o.h[0]),pts=[],N=22;
+  for(let k=0;k<=N;k++){const a=Math.PI*(1-k/N),ca=Math.cos(a),sa=Math.sin(a),jit=k>1&&k<N-1?(r()-.5):0;
    pts.push([cx+Math.sign(ca)*Math.pow(Math.abs(ca),.5)*w/2+jit*w*.07,o.y-Math.pow(sa,.62)*h+jit*h*.09])}
-  const body=smooth(pts,"Z"),top=pts.slice(Math.floor(N*.5)),mid=[];for(let k=0;k<=7;k++)mid.push([cx+w*.05+(r()-.35)*w*.16,o.y-h*(k/7)*.97]); // Khởi tạo mảng dữ liệu body
-  s+=`<path d="${body}" fill="${o.f}"/><path d="${smooth([...mid,...top],"Z")}" fill="${o.sh}"/>`; // Thực thi bước xử lý logic tiếp theo của hàm
-  if(o.det){let cr="",lt="";for(let k=0;k<o.det;k++){const x=cx+(r()-.5)*w*.84,u=1-Math.pow(Math.abs(2*(x-cx)/w),2.6),y0=o.y-h*u*(.25+r()*.6),L=h*(.05+r()*.16);if(x>cx)cr+=`M${f1(x)} ${f1(y0)}q${f1((r()-.5)*8)} ${f1(L/2)} ${f1((r()-.5)*5)} ${f1(L)}`;else lt+=`M${f1(x)} ${f1(y0)}q${f1((r()-.5)*8)} ${f1(L/2)} ${f1((r()-.5)*5)} ${f1(L)}`} // Kiểm tra điều kiện trước khi chạy nhánh bên trong
-   s+=`<path d="${lt}" stroke="${o.hi}" stroke-width="${o.sw||2.2}" fill="none" stroke-linecap="round"/><path d="${cr}" stroke="${o.dk}" stroke-width="${o.sw||2.2}" fill="none" stroke-linecap="round"/>`; // Thực thi bước xử lý logic tiếp theo của hàm
+  const body=smooth(pts,"Z"),top=pts.slice(Math.floor(N*.5)),mid=[];for(let k=0;k<=7;k++)mid.push([cx+w*.05+(r()-.35)*w*.16,o.y-h*(k/7)*.97]);
+  s+=`<path d="${body}" fill="${o.f}"/><path d="${smooth([...mid,...top],"Z")}" fill="${o.sh}"/>`;
+  if(o.det){let cr="",lt="";for(let k=0;k<o.det;k++){const x=cx+(r()-.5)*w*.84,u=1-Math.pow(Math.abs(2*(x-cx)/w),2.6),y0=o.y-h*u*(.25+r()*.6),L=h*(.05+r()*.16);if(x>cx)cr+=`M${f1(x)} ${f1(y0)}q${f1((r()-.5)*8)} ${f1(L/2)} ${f1((r()-.5)*5)} ${f1(L)}`;else lt+=`M${f1(x)} ${f1(y0)}q${f1((r()-.5)*8)} ${f1(L/2)} ${f1((r()-.5)*5)} ${f1(L)}`}
+   s+=`<path d="${lt}" stroke="${o.hi}" stroke-width="${o.sw||2.2}" fill="none" stroke-linecap="round"/><path d="${cr}" stroke="${o.dk}" stroke-width="${o.sw||2.2}" fill="none" stroke-linecap="round"/>`;
    let g1="",g2="";pts.slice(3,N-2).forEach(([x,y])=>{for(let q=0;q<3;q++){const R=w*.018+r()*w*.034,X=x+(r()-.5)*w*.09,Y=y+r()*h*.06;(X<cx?0:1)?g2+=`<circle cx="${f1(X)}" cy="${f1(Y)}" r="${f1(R)}"/>`:g1+=`<circle cx="${f1(X)}" cy="${f1(Y)}" r="${f1(R)}"/>`}});
    for(let k=0;k<o.det/3;k++){const x=cx+(r()-.5)*w*.7,y=o.y-h*(.2+r()*.5);const q=`<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(w*.03+r()*w*.05)}" ry="${f1(h*.012+r()*h*.02)}"/>`;x<cx?g1+=q:g2+=q}
-   s+=`<g fill="${o.g1}">${g1}</g><g fill="${o.g2}">${g2}</g>`} // Thực thi bước xử lý logic tiếp theo của hàm
+   s+=`<g fill="${o.g1}">${g1}</g><g fill="${o.g2}">${g2}</g>`}
   s+=`<path d="M${f1(cx-w*.52)} ${o.y}H${f1(cx+w*.52)}" stroke="${o.foam||o.hi||o.f}" stroke-width="2.5" opacity=".6"/>`}
  return s}
 /* Mây xoắn kiểu chạm khắc */
-function cloud(x,y,s,f,ln,seed=3){const r=rng(seed*97+7),n=4+Math.floor(r()*3);let b="",l=""; // Định nghĩa hàm cloud để tái sử dụng
- for(let i=0;i<n;i++){const R=(20+r()*22)*(1-Math.abs(i-(n-1)/2)/n*.7),X=(i-(n-1)/2)*30,Y=-R*.55;b+=`<circle cx="${f1(X)}" cy="${f1(Y)}" r="${f1(R)}"/>`;l+=`M${f1(X-R*.62)} ${f1(Y+R*.1)}a${f1(R*.62)} ${f1(R*.62)} 0 1 1 ${f1(R*.9)} ${f1(R*.42)}a${f1(R*.36)} ${f1(R*.36)} 0 1 1 ${f1(-R*.44)} ${f1(-R*.44)}`} // Vòng lặp duyệt lần lượt qua từng phần tử
- const w=n*17+30;return `<g transform="translate(${x} ${y}) scale(${s})"><g fill="${f}">${b}<rect x="${-w}" y="-14" width="${2*w}" height="16" rx="8"/><rect x="${-w-26}" y="-3" width="${1.5*w}" height="9" rx="4.5"/><rect x="${-w*.4}" y="4" width="${1.7*w}" height="8" rx="4"/></g><path d="${l}" fill="none" stroke="${ln}" stroke-width="2.6" stroke-linecap="round"/></g>`} // Khai báo biến hằng w
+function cloud(x,y,s,f,ln,seed=3){const r=rng(seed*97+7),n=4+Math.floor(r()*3);let b="",l="";
+ for(let i=0;i<n;i++){const R=(20+r()*22)*(1-Math.abs(i-(n-1)/2)/n*.7),X=(i-(n-1)/2)*30,Y=-R*.55;b+=`<circle cx="${f1(X)}" cy="${f1(Y)}" r="${f1(R)}"/>`;l+=`M${f1(X-R*.62)} ${f1(Y+R*.1)}a${f1(R*.62)} ${f1(R*.62)} 0 1 1 ${f1(R*.9)} ${f1(R*.42)}a${f1(R*.36)} ${f1(R*.36)} 0 1 1 ${f1(-R*.44)} ${f1(-R*.44)}`}
+ const w=n*17+30;return `<g transform="translate(${x} ${y}) scale(${s})"><g fill="${f}">${b}<rect x="${-w}" y="-14" width="${2*w}" height="16" rx="8"/><rect x="${-w-26}" y="-3" width="${1.5*w}" height="9" rx="4.5"/><rect x="${-w*.4}" y="4" width="${1.7*w}" height="8" rx="4"/></g><path d="${l}" fill="none" stroke="${ln}" stroke-width="2.6" stroke-linecap="round"/></g>`}
 /* Sóng vảy */
 function waves(seed,y0,y1,c1,c2){const r=rng(seed);let a="",b="";for(let y=y0;y<y1;){const k=(y-y0)/(y1-y0),W=16+k*70;for(let x=-W*r();x<1650;x+=W*(1.1+r()*1.8)){const h=W*.16;const d=`M${f1(x)} ${f1(y)}q${f1(W/2)} ${f1(-h*2)} ${f1(W)} 0`+(k>.25?`m${f1(-W*.82)} ${f1(h*.3)}q${f1(W*.32)} ${f1(-h*1.1)} ${f1(W*.64)} 0`:"");r()<.55?a+=d:b+=d}y+=5+k*20}
- return `<path d="${a}" stroke="${c1}" stroke-width="2" fill="none"/><path d="${b}" stroke="${c2}" stroke-width="2" fill="none"/>`} // Trả về đối tượng chứa các kết quả
-function junk(x,y,s,c="#8c3322",c2="#5f1f1a"){const sail=(p,q)=>`<path d="${p}" fill="${c}"/><path d="${q}" fill="${c2}"/>`; // Định nghĩa hàm junk để tái sử dụng
+ return `<path d="${a}" stroke="${c1}" stroke-width="2" fill="none"/><path d="${b}" stroke="${c2}" stroke-width="2" fill="none"/>`}
+function junk(x,y,s,c="#8c3322",c2="#5f1f1a"){const sail=(p,q)=>`<path d="${p}" fill="${c}"/><path d="${q}" fill="${c2}"/>`;
  return `<g transform="translate(${x} ${y}) scale(${s})">${sail("M-8 -18C-52 -34 -56 -84 -30 -116L-6 -122Z","M-8 -18C-24 -40 -24 -84 -14 -120L-6 -122Z")}${sail("M4 -18C62 -30 70 -92 30 -138L2 -132Z","M34 -28C66 -48 66 -98 30 -138 48 -98 46 -58 34 -28Z")}<path d="M-46 -52L-8 -40M-48 -76L-7 -68M-40 -100L-6 -94M4 -44L58 -56M3 -72L60 -84M3 -100L50 -112" stroke="#e7a45a" stroke-width="2"/><path d="M0 -8V-146M-7 -8V-126" stroke="#3a2018" stroke-width="4"/><path d="M-70 -20Q-60 8 -36 8H40Q66 6 78 -28L56 -14H-54Z" fill="#5b2c1b"/><path d="M-62 -6H66Q56 8 40 8H-36Q-54 8 -62 -6Z" fill="#35170f"/><path d="M-30 -14h26v-12h-26z" fill="#c98b4b"/><path d="M0 -146l16 5-16 5z" fill="${C.ye}"/><path d="M-60 14H70M-44 21H50M-26 28H34" stroke="${c2}" stroke-width="3" opacity=".45"/></g>`}
-const stars=(seed,n,W,H,c="#fff6dc")=>{const r=rng(seed);let s="";for(let i=0;i<n;i++){const x=r()*W,y=r()*H,q=r();s+=q>.94?`<path transform="translate(${f1(x)} ${f1(y)}) scale(${f1(.5+r()*.7)})" d="M0-9Q1-1 9 0Q1 1 0 9Q-1 1-9 0Q-1-1 0-9Z"/>`:`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(.6+q*1.5)}"/>`}return `<g fill="${c}">${s}</g>`}; // Khai báo hàm stars bằng biến hằng
+const stars=(seed,n,W,H,c="#fff6dc")=>{const r=rng(seed);let s="";for(let i=0;i<n;i++){const x=r()*W,y=r()*H,q=r();s+=q>.94?`<path transform="translate(${f1(x)} ${f1(y)}) scale(${f1(.5+r()*.7)})" d="M0-9Q1-1 9 0Q1 1 0 9Q-1 1-9 0Q-1-1 0-9Z"/>`:`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(.6+q*1.5)}"/>`}return `<g fill="${c}">${s}</g>`};
 /* Bệ phóng trên đảo */
 function pad(){let t="";for(let y=60;y<560;y+=50)t+=`<path d="M0 ${y}L46 ${y+50}M46 ${y}L0 ${y+50}M0 ${y}H46"/>`;
  return `<path d="M-420 700Q-300 640 -190 652L-120 628H300L380 650Q500 650 580 700L640 760H-480Z" fill="#17474e"/><path d="M120 628H300L380 650Q500 650 580 700L640 760H200Z" fill="#0d333c"/><path d="M-160 622H330V640H-160Z" fill="#c7b089"/><path d="M-160 632H330V640H-160Z" fill="#8a7551"/><path d="M-40 600H100V624H-40Z" fill="${C.std}"/>
@@ -77,10 +77,10 @@ function mesa(seed,o){const r=rng(seed);let s="";for(let i=0;i<o.n;i++){const x=
   const L=[[x-w/2,o.y],[x-w*.42,o.y-h*.35],[x-w*t/2-8,o.y-h*.55],[x-w*t/2,o.y-h],[x-w*t*.2,o.y-h*1.04],[x+w*t*.25,o.y-h*.98],[x+w*t/2,o.y-h*1.01],[x+w*t/2+7,o.y-h*.55],[x+w*.42,o.y-h*.3],[x+w/2,o.y]],p=L.map(q=>q.map(f1).join(" ")).join("L");
   s+=`<path d="M${p}Z" fill="${o.f}"/><path d="M${[[x+w*.08,o.y-h],...L.slice(6),[x+w*.16,o.y]].map(q=>q.map(f1).join(" ")).join("L")}Z" fill="${o.sh}"/>`;
   let d="";for(let k=1;k<8;k++){const y=o.y-h*(.5+k*.062);d+=`M${f1(x-w*t/2)} ${f1(y)}q${f1(w*t*.25)} ${f1((r()-.5)*7)} ${f1(w*t*.5)} 0t${f1(w*t*.5)} 0`}for(let k=0;k<12;k++){const X=x-w*t/2+r()*w*t;d+=`M${f1(X)} ${f1(o.y-h*.55)}l${f1((r()-.5)*12)} ${f1(h*.3)}`}s+=`<path d="${d}" stroke="${o.ln}" stroke-width="2" fill="none"/>`}return s}
-function rocks(seed,n,y0,y1,c,x0=0,x1=1600){const r=rng(seed),L=[];for(let i=0;i<n;i++)L.push([x0+r()*(x1-x0),y0+r()*(y1-y0),r()]);L.sort((a,b)=>a[1]-b[1]); // Định nghĩa hàm rocks để tái sử dụng
- return L.map(([x,y,q])=>{const s=(4+q*q*26)*(.4+(y-y0)/(y1-y0)*1.1);return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${f1(s/10)})"><ellipse cx="6" cy="1" rx="15" ry="3" fill="${c[3]}"/><path d="M-10 0L-7-8 0-12 8-8 11 0Z" fill="${c[0]}"/><path d="M0-12L8-8 11 0H2L3-6Z" fill="${c[1]}"/><path d="M-7-8L0-12 3-6-3-5Z" fill="${c[2]}"/></g>`}).join("")} // Trả về đối tượng chứa các kết quả
+function rocks(seed,n,y0,y1,c,x0=0,x1=1600){const r=rng(seed),L=[];for(let i=0;i<n;i++)L.push([x0+r()*(x1-x0),y0+r()*(y1-y0),r()]);L.sort((a,b)=>a[1]-b[1]);
+ return L.map(([x,y,q])=>{const s=(4+q*q*26)*(.4+(y-y0)/(y1-y0)*1.1);return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${f1(s/10)})"><ellipse cx="6" cy="1" rx="15" ry="3" fill="${c[3]}"/><path d="M-10 0L-7-8 0-12 8-8 11 0Z" fill="${c[0]}"/><path d="M0-12L8-8 11 0H2L3-6Z" fill="${c[1]}"/><path d="M-7-8L0-12 3-6-3-5Z" fill="${c[2]}"/></g>`}).join("")}
 function crater(x,y,w,c){return `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.2}" fill="${c[2]}"/><ellipse cx="${x+w*.03}" cy="${y+w*.03}" rx="${w*.86}" ry="${w*.15}" fill="${c[1]}"/><ellipse cx="${x+w*.1}" cy="${y+w*.06}" rx="${w*.66}" ry="${w*.09}" fill="${c[0]}"/>`}
 function dune(seed,y,amp,f,ln,n=9,x0=0){const r=rng(seed),p=[[x0-20,y]];for(let x=x0;x<=1840;x+=205)p.push([x,y+(r()-.5)*amp]);let s=`<path d="${smooth(p)}V910H${x0-20}Z" fill="${f}"/>`,d="";for(let k=1;k<=n;k++){const Y=y+amp*.45+k*k*3.4+k*7;let x=x0+r()*160-80;while(x<1800){const L=120+r()*380;d+=`M${f1(x)} ${f1(Y+(r()-.5)*8)}q${f1(L/2)} ${f1(-10-r()*12)} ${f1(L)} 0`;x+=L+40+r()*200}}return s+`<path d="${d}" fill="none" stroke="${ln}" stroke-width="2.4" stroke-linecap="round"/>`}
-function lantern(x,y,s,c=C.red,c2=C.reds){return `<g transform="translate(${x} ${y}) scale(${s})"><circle r="90" fill="#ffcf6a" opacity=".1"/><circle r="55" fill="#ffcf6a" opacity=".14"/><path d="M0-34V${-y/s-40}" stroke="#2a1512" stroke-width="2.4"/><ellipse rx="27" ry="31" fill="${c}"/><path d="M8-30Q27-20 27 0T8 30Q18 0 8-30Z" fill="${c2}"/><path d="M0-31V31M-13-27Q-22 0-13 27M13-27Q22 0 13 27" stroke="#ffd98a" stroke-width="2" fill="none"/><path d="M-11-36H11V-28H-11ZM-11 28H11V36H-11Z" fill="${C.ye}"/><path d="M0 36V60M-5 36L-6 54M5 36L6 54" stroke="${C.ye}" stroke-width="2"/></g>`} // Định nghĩa hàm lantern để tái sử dụng
+function lantern(x,y,s,c=C.red,c2=C.reds){return `<g transform="translate(${x} ${y}) scale(${s})"><circle r="90" fill="#ffcf6a" opacity=".1"/><circle r="55" fill="#ffcf6a" opacity=".14"/><path d="M0-34V${-y/s-40}" stroke="#2a1512" stroke-width="2.4"/><ellipse rx="27" ry="31" fill="${c}"/><path d="M8-30Q27-20 27 0T8 30Q18 0 8-30Z" fill="${c2}"/><path d="M0-31V31M-13-27Q-22 0-13 27M13-27Q22 0 13 27" stroke="#ffd98a" stroke-width="2" fill="none"/><path d="M-11-36H11V-28H-11ZM-11 28H11V36H-11Z" fill="${C.ye}"/><path d="M0 36V60M-5 36L-6 54M5 36L6 54" stroke="${C.ye}" stroke-width="2"/></g>`}
 /* Hang động */
 function cave(seed,top,c){const r=rng(seed),p=[[-20,-20]];for(let x=-10;x<=1620;x+=18+r()*34){const deep=r();p.push([x,top*(.25+deep*.3)]);if(deep>.45){const L=top*(.4+r()*1);p.push([x+7,top*.5+L*.5],[x+12,top*.35+L],[x+17,top*.5+L*.4])}}p.push([1640,-20]);return `<path d="${smooth(p,"Z")}" fill="${c}"/>`}
