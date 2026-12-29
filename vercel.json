@@ -8,5 +8,18 @@
     "api/chat.mjs": {
       "maxDuration": 300
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/",
+      "missing": [
+        {
+          "type": "cookie",
+          "key": "bs_phien"
+        }
+      ],
+      "destination": "/dang-nhap/",
+      "permanent": false
+    }
+  ]
 }

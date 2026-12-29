@@ -10,7 +10,7 @@ Repo này đóng gói ứng dụng web thành app máy tính cho **Windows (.exe
 
 ## Dùng ngay trên web
 
-Không cần cài: **https://budgetsel.vercel.app**. Trang chủ là khung chat: kể bạn có bao nhiêu tiền, thời gian hay chỗ chứa và những thứ bạn muốn (hoặc đính kèm Excel, CSV, PDF), trợ lý ghi vào bảng, chạy bộ giải nhánh cận ngay trong trình duyệt và giải thích kết quả. Công cụ đầy đủ ở https://budgetsel.vercel.app/budgetsel/, bản thử Vali 7 kg ở https://budgetsel.vercel.app/vali/. Bản web và app máy tính dùng chung một mã nguồn; xuất Excel/PDF đều được.
+Không cần cài: **https://budgetsel.vercel.app**. Lần đầu vào, trang mở ra ở bước đăng nhập: đăng nhập để dùng trợ lý AI, hoặc bấm **Nhập thủ công** để tự nhập bảng trong công cụ đầy đủ (không cần tài khoản). Sau khi đăng nhập, trang chủ là khung chat: kể bạn có bao nhiêu tiền, thời gian hay chỗ chứa và những thứ bạn muốn (hoặc đính kèm Excel, CSV, PDF), trợ lý ghi vào bảng, chạy bộ giải nhánh cận ngay trong trình duyệt và giải thích kết quả. Công cụ đầy đủ ở https://budgetsel.vercel.app/budgetsel/, bản thử Vali 7 kg ở https://budgetsel.vercel.app/vali/. Bản web và app máy tính dùng chung một mã nguồn; xuất Excel/PDF đều được.
 
 Trợ lý ở trang chủ dùng mô hình Claude của Anthropic, hoặc gpt-oss-120b qua Groq, tùy khóa API mà máy chủ có; tin nhắn và tệp gửi trong khung chat được chuyển tới nhà cung cấp đó để xử lý (dòng chữ dưới khung chat ghi rõ là ai). Không có khóa hoặc mất mạng thì trang dùng bộ đọc câu tiếng Việt chạy hoàn toàn trong trình duyệt.
 
@@ -126,7 +126,7 @@ node scripts/tao-tai-khoan.mjs giangvien     # gõ mật khẩu (không hiện l
 npx vercel env add BUDGETSEL_TAI_KHOAN production
 ```
 
-Chưa đặt biến này thì không ai đăng nhập được và trợ lý AI luôn tắt. Đổi mật khẩu (đổi biến rồi deploy lại) thì mọi phiên đăng nhập cũ hết hiệu lực.
+Chưa đặt biến này thì không ai đăng nhập được và trợ lý AI luôn tắt. Trình duyệt chưa có cookie phiên mà vào `/` thì được chuyển sang `/dang-nhap/` (mục `redirects` trong `vercel.json`). Đổi mật khẩu (đổi biến rồi deploy lại) thì mọi phiên đăng nhập cũ hết hiệu lực.
 
 Ảnh hướng dẫn trong README được chụp lại bằng `python scripts/chup_huong_dan.py` (cần Python có `playwright` và Google Chrome).
 
