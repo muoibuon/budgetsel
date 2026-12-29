@@ -11,6 +11,9 @@
     "vendor": "node scripts/vendor.mjs",
     "dist": "electron-builder --publish never"
   },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
+  },
   "devDependencies": {
     "electron": "^45.8.2",
     "electron-builder": "^26.0.20"
@@ -25,7 +28,8 @@
     },
     "files": [
       "main.js",
-      "app/**/*"
+      "app/**/*",
+      "!node_modules/@anthropic-ai{,/**/*}"
     ],
     "mac": {
       "target": [

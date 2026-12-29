@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>BudgetSel</title>
+<meta name="description" content="BudgetSel: kể cho trợ lý bạn có bao nhiêu tiền, thời gian hay chỗ chứa và những thứ bạn muốn, nhận lại cách chọn đáng giá nhất kèm chứng nhận tối ưu.">
+<meta name="theme-color" content="#103e47">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="budgetsel/vendor/fonts.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,700;0,800;1,400&family=Alegreya:ital,wght@1,500&family=Phudu:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--iv:#fdf6e4;--ink:#1b2140;--red:#d8412f;--te:#1f7a7d;--ye:#ffcf4a;--night:#14173a;--bg:#103e47;--bg2:#0c333b;--dim:#a9c4c4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--iv);font:400 18px/1.55 "Alegreya Sans","Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3,.num{font-family:Phudu,"Arial Black",sans-serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}a{color:inherit}button,textarea,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ye);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* nền: trời đêm và vệt sao rất nhẹ */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+ radial-gradient(1.5px 1.5px at 12% 18%,#fdf6e488 50%,transparent 51%),radial-gradient(1px 1px at 78% 12%,#fdf6e477 50%,transparent 51%),
+ radial-gradient(1.5px 1.5px at 64% 30%,#ffcf4a66 50%,transparent 51%),radial-gradient(1px 1px at 30% 62%,#fdf6e455 50%,transparent 51%),
+ radial-gradient(1px 1px at 88% 70%,#fdf6e466 50%,transparent 51%),radial-gradient(1.5px 1.5px at 46% 84%,#fdf6e444 50%,transparent 51%),
+ radial-gradient(120% 70% at 50% -10%,#1d5a63 0,transparent 60%),linear-gradient(#103e47,#0d3138)}
+
+/* thanh trên */
+.top{display:flex;align-items:center;gap:14px;padding:12px max(3vw,14px);flex:none}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand img{width:34px;height:34px;border-radius:9px}
+.brand b{font:900 24px/1 Phudu,"Arial Black",sans-serif;letter-spacing:.01em}
+.top nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.top nav a,.top nav button{background:none;border:0;text-decoration:none;padding:7px 12px;border-radius:999px;font-weight:700;font-size:16px;cursor:pointer;color:var(--iv)}
+.top nav a:hover,.top nav button:hover{background:#ffffff14}
+.top nav .hl{background:var(--ye);color:var(--ink)}.top nav .hl:hover{background:#ffd966}
+#moi[hidden]{display:none}
+
+/* vùng trò chuyện */
+main{flex:1;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth;position:relative}
+.col{width:min(780px,100%);margin:0 auto;padding:0 max(3vw,14px)}
+
+/* phần mở đầu: robot trợ lý, mờ đi khi bắt đầu nhắn */
+#hero{display:grid;justify-items:center;text-align:center;padding:2vh 0 18px;transition:opacity .7s ease,filter .7s ease,transform .7s cubic-bezier(.3,.7,.2,1)}
+#hero .bot{width:min(250px,52vw);height:auto;overflow:visible}
+#hero h1{font-size:clamp(32px,5vw,50px);margin-top:4px}
+#hero h1 em{font-style:normal;color:var(--ye)}
+#hero .lead{max-width:36em;margin-top:10px;color:#d9e8e6}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px}
+.chips button{border:1.5px solid #fdf6e455;background:#ffffff0d;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:16px;text-align:left;line-height:1.3}
+.chips button:hover{background:#ffffff1f;border-color:var(--ye)}
+body.dang-chat #hero{opacity:0;filter:blur(10px);transform:translateY(-40px) scale(.9);pointer-events:none;position:absolute;inset:0 0 auto 0;visibility:hidden;transition:opacity .7s ease,filter .7s ease,transform .7s cubic-bezier(.3,.7,.2,1),visibility 0s .7s}
+/* robot còn lại thành hình mờ sau cuộc trò chuyện */
+#ghost{position:fixed;left:50%;top:50%;width:min(420px,70vw);transform:translate(-50%,-55%);opacity:0;pointer-events:none;z-index:0;transition:opacity 1.2s ease .3s;filter:blur(2px)}
+body.dang-chat #ghost{opacity:.05}
+body.ngay #hero,body.ngay #ghost{transition:none!important}
+#thread{position:relative;z-index:1;display:flex;flex-direction:column;gap:18px;padding:8px 0 24px}
+
+/* robot: chuyển động nhỏ */
+.bot .than{animation:noi 4.5s ease-in-out infinite;transform-origin:120px 200px}
+.bot .mat{animation:chop 5s infinite;transform-origin:120px 98px;transform-box:view-box}
+.bot .tay{animation:vay 2.6s ease-in-out infinite;transform-origin:170px 172px;transform-box:view-box}
+.bot .the{animation:lac 3.2s ease-in-out infinite;transform-origin:120px 56px;transform-box:view-box}
+.bot .cham circle{animation:cham 1.4s infinite}.bot .cham circle:nth-child(2){animation-delay:.2s}.bot .cham circle:nth-child(3){animation-delay:.4s}
+@keyframes noi{50%{transform:translateY(-7px)}}
+@keyframes chop{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes vay{50%{transform:rotate(-14deg)}}
+@keyframes lac{50%{transform:rotate(5deg)}}
+@keyframes cham{0%,60%,100%{opacity:.25}30%{opacity:1}}
+
+/* tin nhắn */
+.u{align-self:flex-end;max-width:85%;background:var(--te);border-radius:18px 18px 4px 18px;padding:10px 15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.u .tep{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.u .tep span{background:#0003;border-radius:8px;padding:2px 8px;font-size:15px}
+.a{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start}
+.av{width:40px;height:40px;border-radius:12px;background:var(--night);display:grid;place-items:center;position:sticky;top:8px}
+.av svg{width:34px;height:34px}
+.a.dang .av .mat2{animation:lia 1.6s ease-in-out infinite}
+.a.dang .av .the2{animation:sang 1s ease-in-out infinite}
+@keyframes lia{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+@keyframes sang{50%{opacity:.35}}
+.noi{display:flex;flex-direction:column;gap:10px;padding-top:6px;overflow-wrap:anywhere}
+.chu p+p,.chu ul+p,.chu p+ul{margin-top:8px}.chu ul{margin:0;padding-left:1.2em}.chu li+li{margin-top:3px}
+.chu b{color:#fff3c8}
+.cho{display:flex;align-items:center;gap:8px;color:var(--dim);font-style:italic}
+.cho i{display:inline-flex;gap:4px}.cho i::before,.cho i::after,.cho i span{content:"";width:6px;height:6px;border-radius:50%;background:var(--ye);animation:cham 1.4s infinite}
+.cho i span{animation-delay:.2s}.cho i::after{animation-delay:.4s}
+details.nghi{border-left:3px solid #ffcf4a66;padding:2px 0 2px 12px;color:var(--dim)}
+details.nghi summary{cursor:pointer;font-style:italic;list-style:none;display:flex;align-items:center;gap:8px;width:max-content;max-width:100%}
+details.nghi summary::-webkit-details-marker{display:none}
+details.nghi summary::after{content:"▾";font-style:normal;font-size:13px;transition:transform .2s}
+details.nghi:not([open]) summary::after{transform:rotate(-90deg)}
+details.nghi .nd{font-size:15.5px;line-height:1.5;white-space:pre-wrap;max-height:9.5em;overflow:auto;margin-top:4px;mask-image:linear-gradient(transparent,#000 1.2em)}
+details.nghi.xong .nd{max-height:none;mask-image:none}
+details.nghi.dang summary{background:linear-gradient(90deg,var(--dim) 30%,#fff 50%,var(--dim) 70%) 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:loe 2s linear infinite}
+@keyframes loe{to{background-position:-300% 0}}
+.cc{display:flex;align-items:center;gap:8px;font-size:15.5px;color:#cfe2df;background:#ffffff0d;border-radius:10px;padding:6px 11px;width:max-content;max-width:100%}
+.cc::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--ye)}
+.cc.cho2::before{animation:cham 1.2s infinite}
+.cc.loi::before{background:var(--red)}
+.ghi{font-size:15px;color:var(--dim);font-style:italic}
+.loi-ai{color:#ffb4a6}
+
+/* thẻ kết quả: thẻ hàng có góc vát và lỗ xỏ dây */
+.tag{color:var(--ink);background:radial-gradient(circle at 24px 24px,transparent 7px,var(--iv) 7.6px);padding:40px 24px 20px;clip-path:polygon(0 0,calc(100% - 30px) 0,100% 30px,100% 100%,0 100%);animation:hien .5s ease}
+@keyframes hien{from{opacity:0;transform:translateY(8px)}}
+.tag .k{font:700 14px/1 Phudu,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--te)}
+.tag h3{font-size:34px;margin-top:6px}.tag h3 small{font:700 17px "Alegreya Sans",sans-serif;color:#4a5170;margin-left:4px}
+.badge{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-weight:700;font-size:15.5px;border-radius:8px;padding:3px 10px;background:#1f7a7d1f;color:#165d60}
+.badge.chua{background:#ffcf4a55;color:#6b4d00}
+.dung{display:grid;gap:8px;margin-top:14px}
+.dung div{font-size:15.5px}
+.bar{height:8px;border-radius:8px;background:#1b21401a;margin-top:3px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:8px;background:var(--te)}
+.bar i.day{background:var(--red)}
+.mon{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.mon span{font-size:15.5px;border-radius:7px;padding:3px 9px;background:#1f7a7d22;color:#123f42;font-weight:700}
+.mon span::before{content:"✓ ";color:var(--te)}
+.mon span.bo{background:none;color:#6a7088;font-weight:400;text-decoration:line-through;text-decoration-color:#6a708888;border:1px dashed #6a708866}
+.mon span.bo::before{content:""}
+.mon span.gh{outline:2px solid var(--ye)}
+.tag details{margin-top:12px;font-size:15.5px}.tag summary{cursor:pointer;font-weight:700;color:var(--te)}
+.tag details ul{margin:6px 0 0;padding-left:1.1em}.tag details li+li{margin-top:3px}
+.tag .nut{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{border:0;border-radius:10px;padding:8px 14px;font-weight:800;cursor:pointer;background:var(--ink);color:var(--iv);font-size:15.5px;text-decoration:none;display:inline-block}
+.btn.nhe{background:#1b214014;color:var(--ink)}
+.btn:hover{filter:brightness(1.15)}
+.so{width:100%;border-collapse:collapse;margin-top:12px;font-size:15.5px}
+.so th,.so td{text-align:left;padding:6px 8px;border-bottom:1px solid #1b21401f;vertical-align:top}
+.so th{font-size:13.5px;text-transform:uppercase;letter-spacing:.05em;color:#4a5170}
+.so td.n{white-space:nowrap;font-weight:800}.so .t{color:#16794b}.so .g{color:#b2321f}
+
+/* chân trang: bảng, khung nhập */
+#dock{flex:none;padding:0 0 max(10px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg2) 22px)}
+#bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px;padding:6px 0;color:var(--dim)}
+#bar[hidden]{display:none}
+#bar .tt{margin-right:auto}
+#bar button{background:#ffffff12;border:0;border-radius:8px;padding:4px 10px;cursor:pointer;font-weight:700;font-size:14.5px}
+#bar button:hover{background:#ffffff26}#bar button:disabled{opacity:.4;cursor:default}
+#bang{max-height:38vh;overflow:auto;background:var(--iv);color:var(--ink);border-radius:12px;margin-bottom:8px;font-size:15px}
+#bang[hidden]{display:none}
+#bang table{border-collapse:collapse;width:100%}
+#bang th,#bang td{padding:5px 9px;border-bottom:1px solid #1b21401a;text-align:left;white-space:nowrap}
+#bang th{position:sticky;top:0;background:#f3e8cc;font-size:13.5px}
+#bang td:first-child{white-space:normal;min-width:9em}
+#bang .lim td{background:#fbf0d3;font-weight:700}
+form#ask{display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:8px;background:var(--iv);color:var(--ink);border-radius:18px;padding:8px;box-shadow:0 10px 30px #0005}
+#ask textarea{border:0;background:none;resize:none;outline:none;padding:8px 4px;max-height:200px;line-height:1.45;color:var(--ink)}
+#ask textarea::placeholder{color:#6a7088}
+#ask .ic{width:42px;height:42px;border-radius:12px;border:0;cursor:pointer;display:grid;place-items:center;background:#1b21400f;color:var(--ink)}
+#ask .ic:hover{background:#1b21401f}
+#gui{background:var(--red)!important;color:#fff!important}
+#gui:disabled{opacity:.45;cursor:default}
+#gui.dung svg.g,#gui:not(.dung) svg.s{display:none}
+#dinh{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+#dinh:empty{display:none}
+#dinh span{display:inline-flex;align-items:center;gap:6px;background:#1f7a7d1c;border-radius:8px;padding:3px 6px 3px 10px;font-size:14.5px}
+#dinh button{border:0;background:none;cursor:pointer;font-size:16px;line-height:1;padding:2px 4px}
+.fine{font-size:13.5px;color:#9fbcbc;text-align:center;margin-top:7px}
+.fine b{color:#cfe2df}
+#tt{display:inline-flex;align-items:center;gap:6px}
+#tt::before{content:"";width:8px;height:8px;border-radius:50%;background:#9fbcbc}
+#tt.on::before{background:#62d394}
+.ngan{display:none}
+@media(max-width:640px){.dai{display:none}.ngan{display:inline}.top{gap:8px}.top nav{flex-wrap:nowrap}.top nav a,.top nav button{padding:6px 10px;font-size:14.5px;white-space:nowrap}.brand b{font-size:21px}.brand img{width:30px;height:30px}#bar{gap:4px;font-size:13.5px}#bar button{padding:4px 7px;font-size:13.5px}body{font-size:17px}.top nav a.an{display:none}#hero .bot{width:min(200px,50vw)}.tag{padding:36px 16px 16px}.a{grid-template-columns:32px 1fr;gap:9px}.av{width:32px;height:32px}.av svg{width:27px;height:27px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./" aria-label="BudgetSel, trang chủ"><img src="icon.png" alt=""><b>BudgetSel</b></a>
+  <nav aria-label="Liên kết">
+    <button type="button" id="moi" hidden><span class="dai">Trò chuyện mới</span><span class="ngan">＋ Mới</span></button>
+    <a class="an" href="https://github.com/muoibuon/budgetsel/releases/latest">Tải app</a>
+    <a class="hl" href="budgetsel/">Công cụ đầy đủ</a>
+  </nav>
+</header>
+
+<svg id="ghost" viewBox="0 0 260 240" aria-hidden="true"><use href="#robot"/></svg>
+
+<main id="khung">
+  <div class="col">
+    <section id="hero" aria-labelledby="tieude">
+      <svg class="bot" viewBox="0 0 260 240" role="img" aria-label="Robot trợ lý BudgetSel, thân là chiếc vali vàng">
+        <defs>
+          <g id="robot">
+            <ellipse cx="120" cy="226" rx="56" ry="7" fill="#06242a" opacity=".55"/>
+            <g class="than">
+              <g class="the">
+                <path d="M120 58V36" stroke="#fdf6e4" stroke-width="4" stroke-linecap="round"/>
+                <path d="M103 8h24l11 11v18h-35z" fill="#d8412f"/>
+                <circle cx="111" cy="19" r="3.6" fill="#103e47"/>
+                <path d="M114 29h16" stroke="#fdf6e4" stroke-width="2.6" stroke-linecap="round" opacity=".8"/>
+              </g>
+              <rect x="46" y="86" width="16" height="32" rx="7" fill="#1f7a7d"/>
+              <rect x="178" y="86" width="16" height="32" rx="7" fill="#1f7a7d"/>
+              <rect x="56" y="56" width="128" height="94" rx="28" fill="#fdf6e4"/>
+              <rect x="70" y="70" width="100" height="64" rx="19" fill="#14173a"/>
+              <g class="mat"><rect x="91" y="88" width="15" height="21" rx="7.5" fill="#ffcf4a"/><rect x="134" y="88" width="15" height="21" rx="7.5" fill="#ffcf4a"/></g>
+              <path d="M107 118q13 10 26 0" stroke="#ffcf4a" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <rect x="100" y="148" width="40" height="10" rx="3" fill="#e9dcbc"/>
+              <path d="M70 174q-20 8-22 28" stroke="#fdf6e4" stroke-width="9" stroke-linecap="round" fill="none"/>
+              <path class="tay" d="M170 174q20-4 26-24" stroke="#fdf6e4" stroke-width="9" stroke-linecap="round" fill="none"/>
+              <rect x="66" y="156" width="108" height="62" rx="15" fill="#ffcf4a"/>
+              <path d="M96 156v62M144 156v62" stroke="#e3ab24" stroke-width="7"/>
+              <circle cx="120" cy="187" r="14" fill="#d8412f"/>
+              <path d="M112.5 187l5.5 5.5 10-11" stroke="#fdf6e4" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <g class="cham-noi">
+              <path d="M186 22h52a12 12 0 0 1 12 12v22a12 12 0 0 1-12 12h-36l-13 12v-12h-3a12 12 0 0 1-12-12V34a12 12 0 0 1 12-12z" fill="#fdf6e4"/>
+              <g class="cham" fill="#1f7a7d"><circle cx="198" cy="45" r="4.6"/><circle cx="212" cy="45" r="4.6"/><circle cx="226" cy="45" r="4.6"/></g>
+            </g>
+          </g>
+        </defs>
+        <use href="#robot"/>
+      </svg>
+      <h1 id="tieude">Tối ưu <em>sự lựa chọn</em> của bạn</h1>
+      <p class="lead">Kể cho mình nghe bạn có bao nhiêu tiền, thời gian hay chỗ chứa, và những thứ bạn đang muốn. Mình tính ra cách chọn đáng giá nhất, rồi chứng minh không còn cách nào tốt hơn.</p>
+      <div class="chips" id="goiy">
+        <button type="button">Mình có 3 triệu: tai nghe 1,5tr cần 8, bàn phím 900k cần 5, chuột 250k cần 6, sách 250k cần 6, balo 400k cần 7</button>
+        <button type="button">Giúp mình xếp vali 7 kg như Minh trong phim</button>
+        <button type="button">Câu lạc bộ có 12 triệu cho 16 dự án, chọn sao cho đáng nhất?</button>
+        <button type="button">Vì sao robot Cuội tham lam lại thua?</button>
+        <button type="button">Kể chuyện tàu Sao La lên Sao Hỏa</button>
+      </div>
+    </section>
+    <div id="thread" role="log" aria-label="Cuộc trò chuyện"></div>
+  </div>
+</main>
+
+<div id="dock">
+  <div class="col">
+    <div id="bar" hidden>
+      <span class="tt" id="bangtt"></span>
+      <button type="button" id="hoantac" disabled>Hoàn tác</button>
+      <button type="button" id="xembang" aria-expanded="false" aria-controls="bang">Xem bảng</button>
+      <button type="button" id="mobang">Mở <span class="dai">trong công cụ đầy đủ</span><span class="ngan">đầy đủ</span></button>
+    </div>
+    <div id="bang" hidden></div>
+    <form id="ask" autocomplete="off">
+      <div id="dinh" aria-label="Tệp đính kèm"></div>
+      <button type="button" class="ic" id="kem" title="Đính kèm Excel, CSV, PDF hoặc ảnh" aria-label="Đính kèm tệp">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg>
+      </button>
+      <label class="sr" for="o">Tin nhắn cho trợ lý</label>
+      <textarea id="o" rows="1" maxlength="8000" placeholder="Ví dụ: mình có 3 triệu, muốn mua tai nghe 1,5tr và bàn phím 900k…"></textarea>
+      <button type="submit" class="ic" id="gui" aria-label="Gửi">
+        <svg class="g" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        <svg class="s" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor"/></svg>
+      </button>
+      <input type="file" id="tep" hidden multiple accept=".xlsx,.xls,.csv,.tsv,.txt,.pdf,image/png,image/jpeg,image/webp">
+    </form>
+    <p class="fine"><span id="tt">Đang kiểm tra trợ lý…</span> · <span id="rieng"></span></p>
+    <p class="sr" id="bao" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
+<script src="budgetsel/du-solver.js"></script>
+<script src="chat-hieu.js"></script>
+<script src="chat.js"></script>
+</body>
+</html>

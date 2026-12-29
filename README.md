@@ -10,7 +10,9 @@ Repo này đóng gói ứng dụng web thành app máy tính cho **Windows (.exe
 
 ## Dùng ngay trên web
 
-Không cần cài: **https://budgetsel.vercel.app** (bản thử Vali 7 kg ở https://budgetsel.vercel.app/vali/). Bản web và app máy tính dùng chung một mã nguồn; xuất Excel/PDF đều được. <!-- da ra soat -->
+Không cần cài: **https://budgetsel.vercel.app**. Trang chủ là khung chat: kể bạn có bao nhiêu tiền, thời gian hay chỗ chứa và những thứ bạn muốn (hoặc đính kèm Excel, CSV, PDF), trợ lý ghi vào bảng, chạy bộ giải nhánh cận ngay trong trình duyệt và giải thích kết quả. Công cụ đầy đủ ở https://budgetsel.vercel.app/budgetsel/, bản thử Vali 7 kg ở https://budgetsel.vercel.app/vali/. Bản web và app máy tính dùng chung một mã nguồn; xuất Excel/PDF đều được.
+
+Trợ lý ở trang chủ dùng mô hình Claude của Anthropic, hoặc gpt-oss-120b qua Groq, tùy khóa API mà máy chủ có; tin nhắn và tệp gửi trong khung chat được chuyển tới nhà cung cấp đó để xử lý (dòng chữ dưới khung chat ghi rõ là ai). Không có khóa hoặc mất mạng thì trang dùng bộ đọc câu tiếng Việt chạy hoàn toàn trong trình duyệt.
 
 ## Tải app máy tính
 
@@ -101,13 +103,31 @@ Build tự động: đẩy một thẻ phiên bản lên GitHub, GitHub Actions 
 git tag v1.0.1 && git push origin v1.0.1
 ```
 
+Trợ lý AI ở trang chủ chạy qua hàm `api/chat.mjs` trên Vercel. Đặt khóa API trong biến môi trường của dự án Vercel (không đưa vào mã nguồn):
+
+```bash
+npx vercel env add ANTHROPIC_API_KEY production
+```
+
+Hoặc dùng Groq (có gói miễn phí nhưng ít lượt: khoảng 10 yêu cầu mỗi phút, 100 yêu cầu mỗi ngày; không đọc được ảnh):
+
+```bash
+npx vercel env add GROQ_API_KEY production
+```
+
+Có cả hai khóa thì dùng Claude; đặt `BUDGETSEL_PROVIDER` là `anthropic` hoặc `groq` để chọn hẳn. Với Groq: `BUDGETSEL_GROQ_MODEL` (mặc định `openai/gpt-oss-120b`), `BUDGETSEL_GROQ_EFFORT` (mặc định `low`).
+
+Tùy chọn cho Claude: `BUDGETSEL_MODEL` (mặc định `claude-opus-5-5`), `BUDGETSEL_EFFORT` (`low`, `medium`, `high`; mặc định `medium`), `BUDGETSEL_DAILY_CAP` (số bước mỗi ngày, mặc định 3000). Nên đặt hạn mức chi tiêu trong Claude Console.
+
 Ảnh hướng dẫn trong README được chụp lại bằng `python scripts/chup_huong_dan.py` (cần Python có `playwright` và Google Chrome). <!-- da ra soat -->
 
 ## Cấu trúc
 
 ```
+app/index.html   trang chủ: khung chat với trợ lý (app/chat.js), bộ đọc câu khi không có AI (app/chat-hieu.js)
 app/budgetsel/   ứng dụng chính (HTML, JS thuần)
 app/vali/        bản thử Vali 7 kg (một tệp HTML)
+api/             hàm Vercel /api/chat: ngữ cảnh câu chuyện, khai báo công cụ, gọi Claude hoặc Groq
 main.js          cửa sổ và menu của app máy tính (Electron)
 scripts/         tải sẵn phông chữ và thư viện; chụp ảnh hướng dẫn
 build/icon.png   biểu tượng app
@@ -119,9 +139,11 @@ vercel.json      cấu hình bản web trên Vercel (phục vụ thư mục app/
 
 | Thành phần | Giấy phép  <!-- da ra soat --> |
 |---|---|
-| [Electron](https://www.electronjs.org), [electron-builder](https://www.electron.build) | MIT  <!-- da ra soat --> |
-| [SheetJS xlsx](https://sheetjs.com) 0.18.5 (xuất Excel) | Apache-2.0  <!-- da ra soat --> |
-| [pdfmake](http://pdfmake.org) 0.2.12 (xuất PDF) | MIT  <!-- da ra soat --> |
+| [Electron](https://www.electronjs.org), [electron-builder](https://www.electron.build) | MIT |
+| [SheetJS xlsx](https://sheetjs.com) 0.18.5 (xuất Excel) | Apache-2.0 |
+| [pdfmake](http://pdfmake.org) 0.2.12 (xuất PDF) | MIT |
+| [PDF.js](https://mozilla.github.io/pdf.js/) 6.5.438 (đọc PDF đính kèm ở trang chủ) | Apache-2.0 |
+| [Anthropic TypeScript SDK](https://github.com/anthropics/anthropic-sdk-typescript) (hàm /api/chat) | Apache-2.0 |
 | Phông Alegreya Sans, Alegreya, Phudu, Be Vietnam Pro (Google Fonts) | SIL Open Font License 1.1 |
 
 ## Nhóm thực hiện
@@ -133,4 +155,4 @@ vercel.json      cấu hình bản web trên Vercel (phục vụ thư mục app/
 
 ## Công cụ AI đã dùng
 
-Mã ứng dụng, phần đóng gói app máy tính và ảnh hướng dẫn được làm với sự hỗ trợ của **Claude** (Anthropic). <!-- da ra soat -->
+Mã ứng dụng, phần đóng gói app máy tính và ảnh hướng dẫn được làm với sự hỗ trợ của **Claude** (Anthropic). Trợ lý ở trang chủ chạy trên Claude, hoặc gpt-oss-120b qua Groq, tùy khóa API được cấu hình.

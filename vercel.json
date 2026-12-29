@@ -1,8 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "",
+  "installCommand": "npm install --omit=dev --no-audit --no-fund",
   "buildCommand": "node scripts/vendor.mjs",
   "outputDirectory": "app",
-  "redirects": [{ "source": "/", "destination": "/budgetsel/", "permanent": false }]
+  "functions": {
+    "api/chat.mjs": {
+      "maxDuration": 300
+    }
+  }
 }
