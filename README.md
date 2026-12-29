@@ -119,6 +119,15 @@ Có cả hai khóa thì dùng Claude; đặt `BUDGETSEL_PROVIDER` là `anthropic
 
 Tùy chọn cho Claude: `BUDGETSEL_MODEL` (mặc định `claude-opus-5-5`), `BUDGETSEL_EFFORT` (`low`, `medium`, `high`; mặc định `medium`), `BUDGETSEL_DAILY_CAP` (số bước mỗi ngày, mặc định 3000). Nên đặt hạn mức chi tiêu trong Claude Console.
 
+Trợ lý AI chỉ mở cho người đã đăng nhập ở trang `/dang-nhap/`; công cụ đầy đủ và bộ giải vẫn dùng được khi chưa đăng nhập. Tài khoản nằm trong biến môi trường `BUDGETSEL_TAI_KHOAN`, mỗi tài khoản một dòng `tên:muối:băm` (mật khẩu băm bằng scrypt, không lưu dạng chữ thường), nhiều tài khoản cách nhau bởi dấu `;`. Tạo dòng đó rồi đưa lên Vercel:
+
+```bash
+node scripts/tao-tai-khoan.mjs giangvien     # gõ mật khẩu (không hiện lên), in ra một dòng
+npx vercel env add BUDGETSEL_TAI_KHOAN production
+```
+
+Chưa đặt biến này thì không ai đăng nhập được và trợ lý AI luôn tắt. Đổi mật khẩu (đổi biến rồi deploy lại) thì mọi phiên đăng nhập cũ hết hiệu lực.
+
 Ảnh hướng dẫn trong README được chụp lại bằng `python scripts/chup_huong_dan.py` (cần Python có `playwright` và Google Chrome).
 
 ## Cấu trúc
@@ -127,9 +136,10 @@ Tùy chọn cho Claude: `BUDGETSEL_MODEL` (mặc định `claude-opus-5-5`), `BU
 app/index.html   trang chủ: khung chat với trợ lý (app/chat.js), bộ đọc câu khi không có AI (app/chat-hieu.js)
 app/budgetsel/   ứng dụng chính (HTML, JS thuần)
 app/vali/        bản thử Vali 7 kg (một tệp HTML)
-api/             hàm Vercel /api/chat: ngữ cảnh câu chuyện, khai báo công cụ, gọi Claude hoặc Groq
+app/dang-nhap/   trang đăng nhập để mở trợ lý AI
+api/             hàm Vercel /api/chat (ngữ cảnh câu chuyện, khai báo công cụ, gọi Claude hoặc Groq) và /api/dang-nhap
 main.js          cửa sổ và menu của app máy tính (Electron)
-scripts/         tải sẵn phông chữ và thư viện; chụp ảnh hướng dẫn
+scripts/         tải sẵn phông chữ và thư viện; chụp ảnh hướng dẫn; tạo tài khoản
 build/icon.png   biểu tượng app
 vercel.json      cấu hình bản web trên Vercel (phục vụ thư mục app/)
 .github/workflows/build.yml   build .exe và .dmg trên GitHub Actions

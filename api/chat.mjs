@@ -1,12 +1,15 @@
 // /api/chat: cầu nối giữa khung chat ở trang chủ và mô hình AI.
 // Có ANTHROPIC_API_KEY thì dùng Claude; chỉ có GROQ_API_KEY thì dùng gpt-oss-120b qua Groq (BUDGETSEL_PROVIDER để chọn hẳn).
 // Khóa chỉ nằm trong biến môi trường trên Vercel, không bao giờ gửi xuống trình duyệt.
+// Chỉ người đã đăng nhập (cookie phiên từ /api/dang-nhap, xem _tai-khoan.mjs) mới gọi được mô hình.
 // Mỗi lần gọi là một bước của vòng lặp: trình duyệt gửi cả cuộc hội thoại (định dạng khối của Messages API), máy chủ hỏi
 // mô hình một lượt, truyền dần suy nghĩ và chữ về theo dòng NDJSON, cuối cùng gửi tin nhắn đầy đủ để trình duyệt chạy công cụ.
 
 import Anthropic from "@anthropic-ai/sdk";
 import { SYSTEM, SYSTEM_GROQ } from "./_ngu-canh.mjs";
 import { TOOLS, TOOLS_GROQ } from "./_cong-cu.mjs";
+import { json, ipCua, cungNguon } from "./_chung.mjs";
+import { docPhien } from "./_tai-khoan.mjs";
 
 const NHA = () => {
   const p = process.env.BUDGETSEL_PROVIDER;
@@ -63,24 +66,6 @@ function choPhep(ip) {
   return null;
 }
 
-function ipCua(req) {
-  const f = req.headers.get("x-forwarded-for");
-  return (f ? f.split(",")[0] : req.headers.get("x-real-ip") || "?").trim();
-}
-
-function cungNguon(req) {
-  const o = req.headers.get("origin");
-  if (!o) return true; // trình duyệt luôn gửi Origin khi POST bằng fetch; thiếu thì là công cụ dòng lệnh, giới hạn lượt vẫn áp dụng
-  let h;
-  try { h = new URL(o).hostname; } catch { return false; }
-  const host = (req.headers.get("x-forwarded-host") || req.headers.get("host") || "").split(":")[0];
-  const them = (process.env.BUDGETSEL_ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
-  return h === host || h === "localhost" || h === "127.0.0.1" || them.includes(h);
-}
-
-const json = (obj, status = 200) =>
-  new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
-
 // ---- kiểm tra cuộc hội thoại trình duyệt gửi lên ----
 const KIEU_USER = new Set(["text", "tool_result", "document", "image"]);
 const KIEU_AI = new Set(["text", "thinking", "redacted_thinking", "tool_use", "fallback"]);
@@ -117,14 +102,15 @@ function kiemTra(messages) {
   return null;
 }
 
-export function GET() {
-  const on = coKhoa(), n = NHA();
-  return json({ ai: on, nha: on ? n : null, model: on ? (n === "groq" ? GROQ_MODEL : MODEL) : null, tep: on && n === "anthropic", tools: TOOLS });
+export function GET(req) {
+  const on = coKhoa(), n = NHA(), ten = docPhien(req);
+  return json({ ai: on, dangNhap: !!ten, ten, nha: on ? n : null, model: on ? (n === "groq" ? GROQ_MODEL : MODEL) : null, tep: on && n === "anthropic", tools: TOOLS });
 }
 
 export async function POST(req) {
   if (!cungNguon(req)) return json({ loi: "nguon", msg: "Không nhận yêu cầu từ trang khác." }, 403);
   if (!coKhoa()) return json({ loi: "chua_cau_hinh", msg: "Máy chủ chưa có khóa AI." }, 503);
+  if (!docPhien(req)) return json({ loi: "can_dang_nhap", msg: "Cần đăng nhập để dùng trợ lý AI." }, 401);
 
   const len = Number(req.headers.get("content-length") || 0);
   if (len > GIOI_HAN.body) return json({ loi: "qua_lon", msg: "Yêu cầu quá lớn." }, 413);

@@ -163,6 +163,8 @@ form#ask{display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:8p
 #tt{display:inline-flex;align-items:center;gap:6px}
 #tt::before{content:"";width:8px;height:8px;border-radius:50%;background:#9fbcbc}
 #tt.on::before{background:#62d394}
+#tt.khoa::before{background:var(--ye)}
+#rieng a{color:var(--ye);font-weight:700}
 .ngan{display:none}
 @media(max-width:640px){.dai{display:none}.ngan{display:inline}.top{gap:8px}.top nav{flex-wrap:nowrap}.top nav a,.top nav button{padding:6px 10px;font-size:14.5px;white-space:nowrap}.brand b{font-size:21px}.brand img{width:30px;height:30px}#bar{gap:4px;font-size:13.5px}#bar button{padding:4px 7px;font-size:13.5px}body{font-size:17px}.top nav a.an{display:none}#hero .bot{width:min(200px,50vw)}.tag{padding:36px 16px 16px}.a{grid-template-columns:32px 1fr;gap:9px}.av{width:32px;height:32px}.av svg{width:27px;height:27px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
@@ -174,6 +176,7 @@ form#ask{display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:8p
   <nav aria-label="Liên kết">
     <button type="button" id="moi" hidden><span class="dai">Trò chuyện mới</span><span class="ngan">＋ Mới</span></button>
     <a class="an" href="https://github.com/muoibuon/budgetsel/releases/latest">Tải app</a>
+    <a id="dn" href="dang-nhap/" aria-label="Đăng nhập"><span class="dai">Đăng nhập</span><span class="ngan" aria-hidden="true">👤</span></a>
     <a class="hl" href="budgetsel/">Công cụ đầy đủ</a>
   </nav>
 </header>

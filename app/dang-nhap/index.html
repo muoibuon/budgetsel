@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đăng nhập · BudgetSel</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#103e47">
+<link rel="icon" href="../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../budgetsel/vendor/fonts.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700;800&family=Phudu:wght@700;900&display=swap">
+<style>
+:root{color-scheme:dark;--iv:#fdf6e4;--ink:#1b2140;--red:#d8412f;--te:#1f7a7d;--ye:#ffcf4a;--bg:#103e47;--dim:#a9c4c4}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:linear-gradient(#103e47,#0d3138) fixed;color:var(--iv);font:400 18px/1.55 "Alegreya Sans","Segoe UI",sans-serif;display:flex;flex-direction:column;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+ radial-gradient(1.5px 1.5px at 12% 18%,#fdf6e488 50%,transparent 51%),radial-gradient(1px 1px at 78% 12%,#fdf6e477 50%,transparent 51%),
+ radial-gradient(1.5px 1.5px at 64% 30%,#ffcf4a66 50%,transparent 51%),radial-gradient(1px 1px at 30% 62%,#fdf6e455 50%,transparent 51%),
+ radial-gradient(1px 1px at 88% 70%,#fdf6e466 50%,transparent 51%),radial-gradient(120% 70% at 50% -10%,#1d5a63 0,transparent 60%)}
+h1{font:900 34px/1.08 Phudu,"Arial Black",sans-serif;margin:0 0 8px;letter-spacing:.01em}
+p{margin:0}a{color:inherit}button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ye);outline-offset:2px}
+.top{display:flex;align-items:center;gap:14px;padding:12px max(3vw,14px)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand img{width:34px;height:34px;border-radius:9px}
+.brand b{font:900 24px/1 Phudu,"Arial Black",sans-serif}
+.top a.ve{margin-left:auto;text-decoration:none;padding:7px 12px;border-radius:999px;font-weight:700}
+.top a.ve:hover{background:#ffffff14}
+main{flex:1;display:grid;place-items:center;padding:20px 16px 48px}
+.the{width:min(420px,100%);background:var(--iv);color:var(--ink);border-radius:22px;padding:30px 28px 26px;box-shadow:0 18px 50px #0006}
+.mo{color:#4a5568;font-size:16.5px;margin-bottom:20px}
+label{display:block;font-weight:800;font-size:16px;margin:14px 0 6px}
+.o{display:flex;align-items:center;background:#fff;border:2px solid #d9d2bd;border-radius:12px}
+.o:focus-within{border-color:var(--te)}
+.o input{flex:1;border:0;background:none;padding:11px 13px;color:var(--ink);outline:none;min-width:0}
+.o button{border:0;background:none;color:var(--te);font-weight:800;font-size:15px;padding:0 12px;cursor:pointer}
+.nut{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.nut button,.nut a{flex:1;text-align:center;text-decoration:none;border:0;border-radius:999px;padding:12px 18px;font-weight:800;cursor:pointer;background:var(--ink);color:var(--iv)}
+.nut .phu{background:#e9e2cc;color:var(--ink)}
+.nut button:disabled{opacity:.6;cursor:wait}
+#loi{min-height:1.5em;margin-top:12px;color:var(--red);font-weight:700;font-size:16px}
+.ghi{margin-top:16px;font-size:15px;color:#5b6475}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../" aria-label="BudgetSel, trang chủ"><img src="../icon.png" alt=""><b>BudgetSel</b></a>
+  <a class="ve" href="../">← Trang chủ</a>
+</header>
+<main>
+  <section class="the" aria-labelledby="td">
+    <div id="vao">
+      <h1 id="td">Đăng nhập</h1>
+      <p class="mo">Đăng nhập để mở trợ lý AI ở trang chủ. Công cụ đầy đủ và bộ giải vẫn dùng được khi chưa đăng nhập.</p>
+      <form id="f" novalidate>
+        <label for="ten">Tên đăng nhập</label>
+        <div class="o"><input id="ten" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="64"></div>
+        <label for="mk">Mật khẩu</label>
+        <div class="o"><input id="mk" name="password" type="password" autocomplete="current-password" required maxlength="200"><button type="button" id="hien" aria-pressed="false">Hiện</button></div>
+        <p id="loi" role="alert"></p>
+        <div class="nut"><button id="nut">Đăng nhập</button></div>
+      </form>
+    </div>
+    <div id="roi" hidden>
+      <h1>Đã đăng nhập</h1>
+      <p class="mo">Bạn đang dùng tài khoản <b id="ai"></b>. Trợ lý AI ở trang chủ đã mở.</p>
+      <div class="nut"><a href="../">Về trang chủ</a><button type="button" class="phu" id="thoat">Đăng xuất</button></div>
+    </div>
+    <p class="ghi" id="ghi" hidden>Trang đăng nhập chỉ dùng được trên web (budgetsel.vercel.app), không dùng trong app máy tính.</p>
+  </section>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const API = "../api/dang-nhap";
+  const hien = (ten) => { $("vao").hidden = !!ten; $("roi").hidden = !ten; $("ai").textContent = ten || ""; if (!ten) $("ten").focus(); };
+
+  fetch(API, { cache: "no-store" }).then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(j => hien(j.dangNhap ? j.ten : null))
+    .catch(() => { hien(null); if (location.protocol === "file:") $("ghi").hidden = false; });
+
+  $("hien").onclick = () => {
+    const an = $("mk").type === "password";
+    $("mk").type = an ? "text" : "password";
+    $("hien").textContent = an ? "Ẩn" : "Hiện";
+    $("hien").setAttribute("aria-pressed", String(an));
+  };
+
+  $("f").addEventListener("submit", async e => {
+    e.preventDefault();
+    const ten = $("ten").value.trim(), mk = $("mk").value;
+    if (!ten || !mk) { $("loi").textContent = "Nhập tên đăng nhập và mật khẩu."; return; }
+    $("nut").disabled = true; $("nut").textContent = "Đang kiểm tra…"; $("loi").textContent = "";
+    try {
+      const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ten, mk }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) { location.href = "../"; return; }
+      $("loi").textContent = j.msg || "Không đăng nhập được (lỗi " + r.status + ").";
+      $("mk").select();
+    } catch (x) {
+      $("loi").textContent = "Không kết nối được máy chủ.";
+    } finally { $("nut").disabled = false; $("nut").textContent = "Đăng nhập"; }
+  });
+
+  $("thoat").onclick = async () => {
+    try { await fetch(API, { method: "DELETE" }); } catch (x) {}
+    $("mk").value = ""; hien(null);
+  };
+})();
+</script>
+</body>
+</html>

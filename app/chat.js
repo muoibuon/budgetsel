@@ -12,7 +12,7 @@ const MAX_BUOC = 10;
 
 /* ---------------- trạng thái ---------------- */
 let St = H.blank(), undo = [], log = [], hist = [], last = null;
-const api = { on: null, tools: null, model: null, nha: null, tep: false };
+const api = { on: null, khoa: false, ten: null, tools: null, model: null, nha: null, tep: false };
 let busy = false, ctl = null, kem = [];
 
 function luu() {
@@ -611,6 +611,7 @@ async function gui(text) {
       r = await hoiAI(blocks, turn);
       if (r.loi === "dung") { turn.ghi("Đã dừng."); boTinChuaTraLoi(); }
       else if (r.loi === "chua_cau_hinh" || r.loi === "http404" || r.loi === "http405") { api.on = false; trangThai(); }
+      else if (r.loi === "can_dang_nhap") { api.on = false; api.khoa = true; api.ten = null; trangThai(); turn.ghi("Phiên đăng nhập đã hết, cần đăng nhập lại để dùng trợ lý AI. Mình trả lời tạm bằng bộ đọc câu có sẵn.", "ghi loi-ai"); r = { loi: "chua_cau_hinh" }; }
       else if (r.loi === "yeu_cau") { hist = []; }
     }
     if (r.loi && r.loi !== "dung" && r.buoc > 0) turn.ghi((r.msg || "Mất kết nối với trợ lý AI giữa chừng.") + " Bạn nhắn lại để mình làm tiếp nhé.", "ghi loi-ai");
@@ -656,12 +657,21 @@ $("moi").onclick = () => {
 function trangThai() {
   const t = $("tt");
   t.classList.toggle("on", !!api.on);
+  t.classList.toggle("khoa", !api.on && !!api.khoa);
   const g = api.nha === "groq";
-  t.textContent = api.on ? (g ? "Trợ lý AI: gpt-oss-120b qua Groq" : "Trợ lý AI: Claude") : api.on === false ? "Chế độ không AI: bộ đọc câu trong trình duyệt" : "Đang kiểm tra trợ lý…";
-  $("rieng").innerHTML = api.on ? `Tin nhắn và tệp bạn gửi được chuyển tới <b>${g ? "Groq" : "Anthropic"}</b> để xử lý; bảng và bộ giải chạy trong trình duyệt.` : "Mọi thứ chạy trong trình duyệt, không gửi đi đâu.";
+  t.textContent = api.on ? (g ? "Trợ lý AI: gpt-oss-120b qua Groq" : "Trợ lý AI: Claude") : api.khoa ? "Trợ lý AI cần đăng nhập" : api.on === false ? "Chế độ không AI: bộ đọc câu trong trình duyệt" : "Đang kiểm tra trợ lý…";
+  $("rieng").innerHTML = api.on ? `Tin nhắn và tệp bạn gửi được chuyển tới <b>${g ? "Groq" : "Anthropic"}</b> để xử lý; bảng và bộ giải chạy trong trình duyệt.`
+    : api.khoa ? `<a href="dang-nhap/">Đăng nhập</a> để mở trợ lý. Lúc này bộ đọc câu chạy trong trình duyệt, không gửi đi đâu.` : "Mọi thứ chạy trong trình duyệt, không gửi đi đâu.";
+  const dn = $("dn");
+  if (dn) {
+    dn.querySelector(".dai").textContent = api.ten ? "👤 " + api.ten : "Đăng nhập";
+    dn.title = api.ten ? "Tài khoản " + api.ten + " · bấm để đăng xuất" : "Đăng nhập để dùng trợ lý AI";
+    dn.setAttribute("aria-label", api.ten ? "Tài khoản " + api.ten : "Đăng nhập");
+    dn.hidden = location.protocol === "file:";
+  }
 }
 async function kiemTra() {
-  try { const r = await fetch("api/chat", { cache: "no-store" }); const j = r.ok ? await r.json() : null; api.on = !!(j && j.ai); api.tools = j && j.tools; api.model = j && j.model; api.nha = j && j.nha; api.tep = !!(j && j.tep); }
+  try { const r = await fetch("api/chat", { cache: "no-store" }); const j = r.ok ? await r.json() : null; api.on = !!(j && j.ai && j.dangNhap); api.khoa = !!(j && j.ai && !j.dangNhap); api.ten = j && j.dangNhap ? j.ten : null; api.tools = j && j.tools; api.model = j && j.model; api.nha = j && j.nha; api.tep = !!(j && j.tep); }
   catch (e) { api.on = false; }
   trangThai();
 }
